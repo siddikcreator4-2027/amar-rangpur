@@ -87,7 +87,14 @@
       SUPABASE_KEY
     );
 
-    console.log("Supabase Connected!");
+  
+  const status = document.createElement("p");
+
+status.textContent = supabaseClient
+  ? "Supabase Client তৈরি হয়েছে।"
+  : "Supabase সংযোগ তৈরি হয়নি।";
+
+document.querySelector("footer").after(status);
   </script>
 </body>
 </html>
