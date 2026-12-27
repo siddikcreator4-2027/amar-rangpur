@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -5,237 +6,548 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#075b46">
 <title>আমার রংপুর | Amar Rangpur</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;
  font-family:Arial,sans-serif;
  background:#f2f7f4;
- color:#17352b;
+ color:#18352c;
 }
 header{
  background:#075b46;
  color:white;
- padding:22px 15px;
+ padding:20px 14px;
  text-align:center;
 }
-header h1{margin:0;font-size:27px}
-header p{margin-bottom:0}
-.container{
- max-width:900px;
- margin:auto;
- padding:16px;
-}
-.welcome,.district-box,.page-content{
+header h1{margin:0;font-size:26px}
+header p{margin:7px 0 0;font-size:14px}
+.container{max-width:850px;margin:auto;padding:15px}
+.card{
  background:white;
- padding:18px;
- border-radius:14px;
- margin-bottom:16px;
+ padding:16px;
+ margin:12px 0;
+ border-radius:12px;
+ box-shadow:0 2px 9px #0000000d;
 }
-select{
+h2{font-size:19px;color:#075b46;margin-top:5px}
+h3{font-size:17px}
+select,input,textarea{
  width:100%;
- padding:13px;
- border:1px solid #ccc;
- border-radius:9px;
- font-size:16px;
+ padding:12px;
+ margin:7px 0;
+ border:1px solid #ccd9d2;
+ border-radius:8px;
+ font-size:15px;
+ background:white;
 }
+textarea{min-height:110px;resize:vertical}
+button{
+ background:#087456;
+ color:white;
+ border:0;
+ border-radius:8px;
+ padding:11px 15px;
+ font-size:14px;
+ cursor:pointer;
+ margin:4px 2px;
+}
+button.secondary{background:#52665d}
+button.danger{background:#b83232}
+button:disabled{opacity:.5}
 .grid{
  display:grid;
  grid-template-columns:repeat(2,1fr);
- gap:12px;
+ gap:10px;
 }
-.item{
+.category{
  background:white;
- border:1px solid #dce9df;
- border-radius:13px;
- padding:20px 8px;
+ border:1px solid #dce9e1;
+ border-radius:12px;
+ padding:17px 7px;
  text-align:center;
+ cursor:pointer;
  font-weight:bold;
- cursor:pointer;
- font-size:15px;
+ color:#075b46;
+ box-shadow:0 2px 6px #00000008;
 }
-.item:active{background:#dcefe4}
-.item span{
- display:block;
- font-size:29px;
- margin-bottom:8px;
-}
-button{
- background:#075b46;
- color:white;
- border:0;
+.category span{display:block;font-size:25px;margin-bottom:7px}
+.hidden{display:none!important}
+.small{font-size:13px;color:#64766d}
+.message{padding:10px;border-radius:8px;margin:8px 0;background:#e8f5ed}
+.post{
+ border:1px solid #e1e9e4;
+ padding:12px;
  border-radius:9px;
- padding:12px 18px;
- font-size:15px;
- cursor:pointer;
+ margin:10px 0;
+ background:#fff;
 }
-.hidden{display:none}
-.info{
- background:#f2f7f4;
- border-radius:10px;
- padding:14px;
- margin-top:12px;
- line-height:1.8;
-}
-footer{
- text-align:center;
- padding:22px;
- color:#66776d;
-}
+.post h3{margin:5px 0}
+.status{font-size:12px;color:#8a6200}
+footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>আমার রংপুর</h1>
-<p>Amar Rangpur – Digital Regional Platform</p>
+ <h1>আমার রংপুর</h1>
+ <p>রংপুর বিভাগের মানুষের তথ্য ও সেবার ডিজিটাল প্ল্যাটফর্ম</p>
 </header>
+
 <main class="container">
-<div id="home">
-<section class="welcome">
-<h2>স্বাগতম আমার রংপুরে</h2>
-<p>রংপুর বিভাগের মানুষের জন্য একটি সমন্বিত ডিজিটাল সেবা প্ল্যাটফর্ম।</p>
+
+<!-- HOME -->
+<section id="homePage">
+
+ <div class="card">
+  <h2>আপনার জেলা নির্বাচন করুন</h2>
+  <select id="districtSelect">
+   <option value="">জেলা নির্বাচন করুন</option>
+   <option>রংপুর</option>
+   <option>দিনাজপুর</option>
+   <option>ঠাকুরগাঁও</option>
+   <option>পঞ্চগড়</option>
+   <option>নীলফামারী</option>
+   <option>লালমনিরহাট</option>
+   <option>কুড়িগ্রাম</option>
+   <option>গাইবান্ধা</option>
+  </select>
+ </div>
+
+ <div class="card">
+  <h2>আমাদের বিভাগসমূহ</h2>
+  <div class="grid">
+   <div class="category" data-category="স্থানীয় সংবাদ"><span>📰</span>স্থানীয় সংবাদ</div>
+   <div class="category" data-category="চাকরি"><span>💼</span>চাকরি</div>
+   <div class="category" data-category="শিক্ষা"><span>🎓</span>শিক্ষা</div>
+   <div class="category" data-category="স্বাস্থ্য"><span>🏥</span>স্বাস্থ্য</div>
+   <div class="category" data-category="কৃষি"><span>🌾</span>কৃষি</div>
+   <div class="category" data-category="পর্যটন"><span>🏞️</span>পর্যটন</div>
+   <div class="category" data-category="ব্যবসা ও বাজার"><span>🏪</span>ব্যবসা ও বাজার</div>
+   <div class="category" data-category="যোগাযোগ ও পরিবহন"><span>🚌</span>যোগাযোগ ও পরিবহন</div>
+   <div class="category" data-category="সরকারি সেবা"><span>🏛️</span>সরকারি সেবা</div>
+   <div class="category" data-category="মানবিক সহায়তা"><span>🤝</span>মানবিক সহায়তা</div>
+   <div class="category" data-category="রক্তদাতা"><span>🩸</span>রক্তদাতা</div>
+   <div class="category" data-category="জরুরি যোগাযোগ"><span>🚨</span>জরুরি যোগাযোগ</div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>সদস্য অ্যাকাউন্ট</h2>
+  <div id="authStatus" class="message">আপনি এখনো লগইন করেননি।</div>
+
+  <div id="authForms">
+   <h3>নতুন অ্যাকাউন্ট তৈরি</h3>
+   <input id="regEmail" type="email" placeholder="আপনার ইমেইল">
+   <input id="regPassword" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+   <button id="registerBtn">নিবন্ধন করুন</button>
+
+   <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+
+   <h3>লগইন</h3>
+   <input id="loginEmail" type="email" placeholder="আপনার ইমেইল">
+   <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
+   <button id="loginBtn">লগইন করুন</button>
+  </div>
+
+  <div id="loggedInBox" class="hidden">
+   <p id="userEmail"></p>
+   <button id="logoutBtn" class="danger">লগআউট</button>
+  </div>
+ </div>
+
 </section>
-<section class="district-box">
-<h3>আপনার জেলা নির্বাচন করুন</h3>
-<select id="district">
-<option value="">জেলা নির্বাচন করুন</option>
-<option>রংপুর</option>
-<option>দিনাজপুর</option>
-<option>কুড়িগ্রাম</option>
-<option>গাইবান্ধা</option>
-<option>নীলফামারী</option>
-<option>লালমনিরহাট</option>
-<option>ঠাকুরগাঁও</option>
-<option>পঞ্চগড়</option>
-</select>
+
+<!-- CATEGORY PAGE -->
+<section id="categoryPage" class="hidden">
+ <div class="card">
+  <button class="secondary" id="backHome">← হোমে ফিরে যান</button>
+  <h2 id="categoryTitle"></h2>
+  <p class="small">এই বিভাগের প্রকাশিত তথ্য এখানে দেখা যাবে।</p>
+  <div id="categoryPosts"></div>
+ </div>
+
+ <div class="card" id="submitCard">
+  <h2>নতুন তথ্য জমা দিন</h2>
+  <p class="small">তথ্য জমা দিতে আগে লগইন করুন। আপনার তথ্য প্রশাসকের অনুমোদনের পর প্রকাশিত হবে।</p>
+  <input id="postTitle" placeholder="তথ্যের শিরোনাম">
+  <textarea id="postContent" placeholder="বিস্তারিত তথ্য লিখুন"></textarea>
+  <button id="submitPostBtn">তথ্য জমা দিন</button>
+  <div id="postMessage"></div>
+ </div>
 </section>
-<section class="grid" id="menu"></section>
-</div>
-<section id="inside" class="hidden">
-<button onclick="goHome()">← মূল পাতায় ফিরে যান</button>
-<div class="page-content">
-<h2 id="pageTitle"></h2>
-<p id="pageDescription"></p>
-<div class="info" id="pageInfo"></div>
-</div>
+
+<!-- ADMIN -->
+<section id="adminPage" class="hidden">
+ <div class="card">
+  <button class="secondary" id="adminBack">← হোমে ফিরে যান</button>
+  <h2>অ্যাডমিন প্যানেল</h2>
+  <p class="small">অনুমোদনের অপেক্ষায় থাকা তথ্যগুলো এখানে দেখা যাবে।</p>
+  <div id="adminPosts"></div>
+ </div>
 </section>
+
 </main>
+
 <footer>
-© 2026 Amar Rangpur | সকলের জন্য ডিজিটাল রংপুর
+ © আমার রংপুর | Amar Rangpur
+ <br>জনসেবায় তথ্য, সহযোগিতা ও সংযোগ
 </footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const SUPABASE_URL =
-"https://hfvejoefikcpxfwtvixc.supabase.co";
-const SUPABASE_KEY =
-"sb_publishable_P03pAcJGQlMgSCb1vz_twg_J2cX8peP";
-const supabaseClient =
-window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://hfvejoefikcpxfwtvixc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_P03pAcJGQlMgSCb1vz_twg_J2cX8peP";
+
+const supabaseClient = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
 );
-const sections = [
-{
-icon:"📰",
-name:"স্থানীয় সংবাদ",
-desc:"রংপুর বিভাগের স্থানীয় সংবাদ ও গুরুত্বপূর্ণ খবর।",
-info:"এখানে জেলার সংবাদ, স্থানীয় ঘটনা এবং যাচাইকৃত গুরুত্বপূর্ণ আপডেট প্রকাশ করা হবে।"
-},
-{
-icon:"💼",
-name:"চাকরির খবর",
-desc:"চাকরি ও নিয়োগ বিজ্ঞপ্তি।",
-info:"এখানে সরকারি ও বেসরকারি চাকরির বিজ্ঞপ্তি, আবেদনের সময়সীমা এবং অফিসিয়াল আবেদনের লিংক থাকবে।"
-},
-{
-icon:"🎓",
-name:"শিক্ষা",
-desc:"শিক্ষা ও শিক্ষাপ্রতিষ্ঠানের তথ্য।",
-info:"এখানে স্কুল, কলেজ, বিশ্ববিদ্যালয়, ভর্তি বিজ্ঞপ্তি ও পরীক্ষার তথ্য থাকবে।"
-},
-{
-icon:"🏥",
-name:"স্বাস্থ্যসেবা",
-desc:"হাসপাতাল ও স্বাস্থ্যসেবা সংক্রান্ত তথ্য।",
-info:"এখানে হাসপাতাল, স্বাস্থ্যকেন্দ্র এবং যাচাইকৃত স্বাস্থ্যসেবার যোগাযোগের তথ্য থাকবে।"
-},
-{
-icon:"🌾",
-name:"কৃষি",
-desc:"কৃষি ও কৃষকের প্রয়োজনীয় তথ্য।",
-info:"এখানে কৃষি পরামর্শ, ফসল, আবহাওয়া সংক্রান্ত তথ্য এবং কৃষি অফিসের যোগাযোগ থাকবে।"
-},
-{
-icon:"🏞️",
-name:"পর্যটন",
-desc:"রংপুর বিভাগের দর্শনীয় স্থান।",
-info:"এখানে পর্যটন স্থান, যাতায়াত ও ভ্রমণ সংক্রান্ত তথ্য থাকবে।"
-},
-{
-icon:"🏪",
-name:"ব্যবসা ও বাজার",
-desc:"স্থানীয় ব্যবসা ও বাজারের তথ্য।",
-info:"এখানে স্থানীয় বাজার, ব্যবসাপ্রতিষ্ঠান ও পণ্যের তথ্য থাকবে।"
-},
-{
-icon:"🚌",
-name:"পরিবহন",
-desc:"বাস, ট্রেন ও যাতায়াতের তথ্য।",
-info:"এখানে পরিবহন রুট, কাউন্টার এবং যাচাইকৃত সময়সূচির তথ্য থাকবে।"
-},
-{
-icon:"🏛️",
-name:"সরকারি সেবা",
-desc:"সরকারি অফিস ও নাগরিক সেবা।",
-info:"এখানে সরকারি অফিস, সেবা পাওয়ার নিয়ম এবং সরকারি ওয়েবসাইটের লিংক থাকবে।"
-},
-{
-icon:"🤝",
-name:"মানবিক সহায়তা",
-desc:"মানবিক সহায়তা ও সামাজিক উদ্যোগ।",
-info:"এখানে যাচাইকৃত সহায়তা সংস্থা ও তাদের যোগাযোগের তথ্য থাকবে।"
-},
-{
-icon:"🩸",
-name:"রক্তদাতা",
-desc:"রক্তদাতা ও রক্তের প্রয়োজন সংক্রান্ত তথ্য।",
-info:"এখানে স্বেচ্ছায় রক্তদানের তথ্য থাকবে। কারও ব্যক্তিগত ফোন নম্বর বা পরিচয় প্রকাশের আগে সম্মতি নিতে হবে।"
-},
-{
-icon:"☎️",
-name:"জরুরি যোগাযোগ",
-desc:"জরুরি প্রয়োজনে গুরুত্বপূর্ণ যোগাযোগ।",
-info:"বাংলাদেশের জাতীয় জরুরি সেবা: ৯৯৯। অন্যান্য জরুরি নম্বর যুক্ত করার আগে সেগুলো যাচাই করা হবে।"
+
+let currentUser = null;
+let isAdmin = false;
+let selectedCategory = "";
+
+// HTML নিরাপদে দেখানোর জন্য
+function safeText(value){
+ return String(value ?? "").replace(/[&<>"']/g, function(c){
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#039;"
+  }[c];
+ });
 }
-];
-const menu = document.getElementById("menu");
-sections.forEach((section,index)=>{
-const button=document.createElement("button");
-button.className="item";
-button.innerHTML=
-`<span>${section.icon}</span>${section.name}`;
-button.onclick=()=>openSection(index);
-menu.appendChild(button);
+
+function showMessage(id, message){
+ document.getElementById(id).textContent = message;
+}
+
+function showPage(page){
+ document.getElementById("homePage").classList.add("hidden");
+ document.getElementById("categoryPage").classList.add("hidden");
+ document.getElementById("adminPage").classList.add("hidden");
+ document.getElementById(page).classList.remove("hidden");
+}
+
+// AUTH STATUS
+async function updateAuth(){
+ const {data:{session}} = await supabaseClient.auth.getSession();
+ currentUser = session ? session.user : null;
+ isAdmin = false;
+
+ if(currentUser){
+  const {data,error} = await supabaseClient.rpc("is_app_admin");
+  if(!error) isAdmin = data === true;
+ }
+
+ document.getElementById("authForms").classList.toggle("hidden",!!currentUser);
+ document.getElementById("loggedInBox").classList.toggle("hidden",!currentUser);
+
+ if(currentUser){
+  document.getElementById("userEmail").textContent =
+   "লগইন করা হয়েছে: " + currentUser.email;
+
+  document.getElementById("authStatus").textContent =
+   isAdmin ? "আপনি অ্যাডমিন হিসেবে লগইন করেছেন।" :
+   "আপনি সদস্য হিসেবে লগইন করেছেন।";
+
+  if(isAdmin){
+   let old = document.getElementById("adminOpenBtn");
+   if(!old){
+    const btn = document.createElement("button");
+    btn.id = "adminOpenBtn";
+    btn.textContent = "অ্যাডমিন প্যানেল";
+    btn.onclick = openAdmin;
+    document.getElementById("loggedInBox").appendChild(btn);
+   }
+  }else{
+   const old = document.getElementById("adminOpenBtn");
+   if(old) old.remove();
+  }
+
+ }else{
+  document.getElementById("authStatus").textContent =
+   "আপনি এখনো লগইন করেননি।";
+  const old = document.getElementById("adminOpenBtn");
+  if(old) old.remove();
+ }
+}
+
+// REGISTER
+document.getElementById("registerBtn").addEventListener("click",async()=>{
+ const email = document.getElementById("regEmail").value.trim();
+ const password = document.getElementById("regPassword").value;
+
+ if(!email || password.length < 6){
+  alert("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");
+  return;
+ }
+
+ const {data,error} = await supabaseClient.auth.signUp({
+  email:email,
+  password:password
+ });
+
+ if(error){
+  alert("নিবন্ধন হয়নি: " + error.message);
+  return;
+ }
+
+ alert(
+  data.session
+  ? "নিবন্ধন সফল হয়েছে।"
+  : "নিবন্ধন সফল হয়েছে। ইমেইলে নিশ্চিতকরণ লিংক পাঠানো হয়ে থাকলে সেটি যাচাই করুন।"
+ );
 });
-function openSection(index){
-const section=sections[index];
-document.getElementById("home").classList.add("hidden");
-document.getElementById("inside").classList.remove("hidden");
-document.getElementById("pageTitle").textContent=
-section.icon+" "+section.name;
-document.getElementById("pageDescription").textContent=
-section.desc;
-const district=document.getElementById("district").value;
-document.getElementById("pageInfo").textContent=
-(district ? "নির্বাচিত জেলা: "+district+"। " : "")+
-section.info;
-window.scrollTo(0,0);
+
+// LOGIN
+document.getElementById("loginBtn").addEventListener("click",async()=>{
+ const email = document.getElementById("loginEmail").value.trim();
+ const password = document.getElementById("loginPassword").value;
+
+ if(!email || !password){
+  alert("ইমেইল ও পাসওয়ার্ড দিন।");
+  return;
+ }
+
+ const {error} = await supabaseClient.auth.signInWithPassword({
+  email:email,
+  password:password
+ });
+
+ if(error){
+  alert("লগইন হয়নি: " + error.message);
+  return;
+ }
+
+ await updateAuth();
+ alert("লগইন সফল হয়েছে।");
+});
+
+// LOGOUT
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+ const {error} = await supabaseClient.auth.signOut();
+ if(error){
+  alert(error.message);
+  return;
+ }
+ currentUser = null;
+ isAdmin = false;
+ await updateAuth();
+ showPage("homePage");
+ alert("লগআউট হয়েছে।");
+});
+
+// OPEN CATEGORY
+document.querySelectorAll(".category").forEach(item=>{
+ item.addEventListener("click",async()=>{
+  selectedCategory = item.dataset.category;
+  document.getElementById("categoryTitle").textContent = selectedCategory;
+  document.getElementById("postMessage").textContent = "";
+  document.getElementById("postTitle").value = "";
+  document.getElementById("postContent").value = "";
+  showPage("categoryPage");
+  await loadCategoryPosts();
+ });
+});
+
+document.getElementById("backHome").onclick=()=>{
+ showPage("homePage");
+};
+
+document.getElementById("adminBack").onclick=()=>{
+ showPage("homePage");
+};
+
+// LOAD CATEGORY POSTS
+async function loadCategoryPosts(){
+ const box = document.getElementById("categoryPosts");
+ box.textContent = "তথ্য লোড হচ্ছে...";
+
+ let query = supabaseClient
+  .from("posts")
+  .select("*")
+  .eq("category",selectedCategory)
+  .order("created_at",{ascending:false});
+
+ const district = document.getElementById("districtSelect").value;
+ if(district) query = query.eq("district",district);
+
+ const {data,error} = await query;
+
+ if(error){
+  box.textContent = "তথ্য লোড করা যায়নি।";
+  return;
+ }
+
+ box.innerHTML = "";
+
+ if(!data || data.length===0){
+  box.textContent = "এখনো কোনো প্রকাশিত তথ্য নেই।";
+  return;
+ }
+
+ data.forEach(post=>{
+  const div = document.createElement("div");
+  div.className = "post";
+
+  let statusText = post.status === "pending"
+   ? "অনুমোদনের অপেক্ষায়"
+   : post.status === "rejected"
+   ? "প্রত্যাখ্যাত"
+   : "প্রকাশিত";
+
+  div.innerHTML =
+   "<h3>"+safeText(post.title)+"</h3>"+
+   "<p>"+safeText(post.content)+"</p>"+
+   "<p class='small'>জেলা: "+safeText(post.district || "উল্লেখ নেই")+"</p>"+
+   "<p class='status'>"+statusText+"</p>";
+
+  box.appendChild(div);
+ });
 }
-function goHome(){
-document.getElementById("inside").classList.add("hidden");
-document.getElementById("home").classList.remove("hidden");
-window.scrollTo(0,0);
+
+// SUBMIT POST
+document.getElementById("submitPostBtn").addEventListener("click",async()=>{
+ if(!currentUser){
+  alert("তথ্য জমা দিতে আগে লগইন করুন।");
+  return;
+ }
+
+ const title = document.getElementById("postTitle").value.trim();
+ const content = document.getElementById("postContent").value.trim();
+ const district = document.getElementById("districtSelect").value;
+
+ if(!title || !content){
+  alert("শিরোনাম ও বিস্তারিত তথ্য লিখুন।");
+  return;
+ }
+
+ const {error} = await supabaseClient.from("posts").insert({
+  user_id:currentUser.id,
+  category:selectedCategory,
+  district:district || null,
+  title:title,
+  content:content,
+  status:"pending"
+ });
+
+ if(error){
+  showMessage("postMessage","তথ্য জমা হয়নি: "+error.message);
+  return;
+ }
+
+ showMessage("postMessage","তথ্য জমা হয়েছে। অ্যাডমিন অনুমোদনের পর প্রকাশিত হবে।");
+ document.getElementById("postTitle").value = "";
+ document.getElementById("postContent").value = "";
+});
+
+// ADMIN PANEL
+async function openAdmin(){
+ if(!currentUser || !isAdmin){
+  alert("অ্যাডমিন অনুমতি নেই।");
+  return;
+ }
+
+ showPage("adminPage");
+ const box = document.getElementById("adminPosts");
+ box.textContent = "তথ্য লোড হচ্ছে...";
+
+ const {data,error} = await supabaseClient
+  .from("posts")
+  .select("*")
+  .eq("status","pending")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  box.textContent = "তথ্য লোড হয়নি: "+error.message;
+  return;
+ }
+
+ box.innerHTML = "";
+
+ if(!data || data.length===0){
+  box.textContent = "অনুমোদনের অপেক্ষায় কোনো তথ্য নেই।";
+  return;
+ }
+
+ data.forEach(post=>{
+  const div = document.createElement("div");
+  div.className = "post";
+
+  div.innerHTML =
+   "<h3>"+safeText(post.title)+"</h3>"+
+   "<p>"+safeText(post.content)+"</p>"+
+   "<p class='small'>বিভাগ: "+safeText(post.category)+
+   " | জেলা: "+safeText(post.district || "উল্লেখ নেই")+"</p>"+
+   "<button class='approve'>প্রকাশ করুন</button>"+
+   "<button class='reject danger'>বাতিল করুন</button>"+
+   "<button class='delete secondary'>মুছে ফেলুন</button>";
+
+  div.querySelector(".approve").onclick=()=>moderatePost(post.id,"published");
+  div.querySelector(".reject").onclick=()=>moderatePost(post.id,"rejected");
+  div.querySelector(".delete").onclick=()=>deletePost(post.id);
+
+  box.appendChild(div);
+ });
 }
+
+// ADMIN MODERATION
+async function moderatePost(id,status){
+ if(!isAdmin) return;
+
+ const {error} = await supabaseClient
+  .from("posts")
+  .update({status:status})
+  .eq("id",id);
+
+ if(error){
+  alert("পরিবর্তন হয়নি: "+error.message);
+  return;
+ }
+
+ alert(status==="published" ? "তথ্য প্রকাশিত হয়েছে।" : "তথ্য বাতিল করা হয়েছে।");
+ await openAdmin();
+}
+
+// ADMIN DELETE
+async function deletePost(id){
+ if(!isAdmin) return;
+ if(!confirm("আপনি কি সত্যিই এই তথ্য মুছে ফেলতে চান?")) return;
+
+ const {error} = await supabaseClient
+  .from("posts")
+  .delete()
+  .eq("id",id);
+
+ if(error){
+  alert("মুছে ফেলা যায়নি: "+error.message);
+  return;
+ }
+
+ alert("তথ্য মুছে ফেলা হয়েছে।");
+ await openAdmin();
+}
+
+// AUTH EVENT
+supabaseClient.auth.onAuthStateChange(()=>{
+ setTimeout(async()=>{
+  await updateAuth();
+ },0);
+});
+
+// START
+(async()=>{
+ await updateAuth();
+})();
 </script>
+
 </body>
 </html>
