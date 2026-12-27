@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -6,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#075b46">
 <title>আমার রংপুর | Amar Rangpur</title>
-
 <style>
 *{box-sizing:border-box}
 body{
@@ -86,23 +84,17 @@ footer{
 }
 </style>
 </head>
-
 <body>
-
 <header>
 <h1>আমার রংপুর</h1>
 <p>Amar Rangpur – Digital Regional Platform</p>
 </header>
-
 <main class="container">
-
 <div id="home">
-
 <section class="welcome">
 <h2>স্বাগতম আমার রংপুরে</h2>
 <p>রংপুর বিভাগের মানুষের জন্য একটি সমন্বিত ডিজিটাল সেবা প্ল্যাটফর্ম।</p>
 </section>
-
 <section class="district-box">
 <h3>আপনার জেলা নির্বাচন করুন</h3>
 <select id="district">
@@ -117,10 +109,8 @@ footer{
 <option>পঞ্চগড়</option>
 </select>
 </section>
-
 <section class="grid" id="menu"></section>
 </div>
-
 <section id="inside" class="hidden">
 <button onclick="goHome()">← মূল পাতায় ফিরে যান</button>
 <div class="page-content">
@@ -129,28 +119,21 @@ footer{
 <div class="info" id="pageInfo"></div>
 </div>
 </section>
-
 </main>
-
 <footer>
 © 2026 Amar Rangpur | সকলের জন্য ডিজিটাল রংপুর
 </footer>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const SUPABASE_URL =
 "https://hfvejoefikcpxfwtvixc.supabase.co";
-
 const SUPABASE_KEY =
 "sb_publishable_P03pAcJGQlMgSCb1vz_twg_J2cX8peP";
-
 const supabaseClient =
 window.supabase.createClient(
 SUPABASE_URL,
 SUPABASE_KEY
 );
-
 const sections = [
 {
 icon:"📰",
@@ -225,9 +208,7 @@ desc:"জরুরি প্রয়োজনে গুরুত্বপূর্
 info:"বাংলাদেশের জাতীয় জরুরি সেবা: ৯৯৯। অন্যান্য জরুরি নম্বর যুক্ত করার আগে সেগুলো যাচাই করা হবে।"
 }
 ];
-
 const menu = document.getElementById("menu");
-
 sections.forEach((section,index)=>{
 const button=document.createElement("button");
 button.className="item";
@@ -236,34 +217,25 @@ button.innerHTML=
 button.onclick=()=>openSection(index);
 menu.appendChild(button);
 });
-
 function openSection(index){
 const section=sections[index];
-
 document.getElementById("home").classList.add("hidden");
 document.getElementById("inside").classList.remove("hidden");
-
 document.getElementById("pageTitle").textContent=
 section.icon+" "+section.name;
-
 document.getElementById("pageDescription").textContent=
 section.desc;
-
 const district=document.getElementById("district").value;
-
 document.getElementById("pageInfo").textContent=
 (district ? "নির্বাচিত জেলা: "+district+"। " : "")+
 section.info;
-
 window.scrollTo(0,0);
 }
-
 function goHome(){
 document.getElementById("inside").classList.add("hidden");
 document.getElementById("home").classList.remove("hidden");
 window.scrollTo(0,0);
 }
 </script>
-
 </body>
 </html>
