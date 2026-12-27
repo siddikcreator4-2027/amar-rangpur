@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -152,6 +151,9 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
    <input id="loginEmail" type="email" placeholder="আপনার ইমেইল">
    <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
    <button id="loginBtn">লগইন করুন</button>
+   <button id="googleLoginBtn" style="width:100%;background:#4285F4;">
+  Google দিয়ে লগইন করুন
+</button>
   </div>
 
   <div id="loggedInBox" class="hidden">
@@ -329,6 +331,19 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
 
  await updateAuth();
  alert("লগইন সফল হয়েছে।");
+});
+ // GOOGLE LOGIN
+document.getElementById("googleLoginBtn").addEventListener("click", async () => {
+ const { error } = await supabaseClient.auth.signInWithOAuth({
+  provider: "google",
+  options: {
+   redirectTo: window.location.origin
+  }
+ });
+
+ if (error) {
+  alert("Google লগইন হয়নি: " + error.message);
+ }
 });
 
 // LOGOUT
