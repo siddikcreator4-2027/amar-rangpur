@@ -1,100 +1,269 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#075b46">
-  <title>আমার রংপুর | Amar Rangpur</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4f7f5;
-      color: #17352b;
-    }
-    header {
-      background: #075b46;
-      color: white;
-      padding: 22px 16px;
-      text-align: center;
-    }
-    header h1 { margin: 0; font-size: 26px; }
-    header p { margin-bottom: 0; }
-    .container { padding: 16px; max-width: 850px; margin: auto; }
-    .welcome {
-      background: white;
-      padding: 18px;
-      border-radius: 14px;
-      margin-bottom: 18px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    .item {
-      background: white;
-      padding: 20px 10px;
-      text-align: center;
-      border-radius: 13px;
-      border: 1px solid #e1eae4;
-      font-weight: bold;
-    }
-    .item span { display: block; font-size: 28px; margin-bottom: 8px; }
-    footer { text-align: center; padding: 25px; color: #66776d; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#075b46">
+<title>আমার রংপুর | Amar Rangpur</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f2f7f4;
+ color:#17352b;
+}
+header{
+ background:#075b46;
+ color:white;
+ padding:22px 15px;
+ text-align:center;
+}
+header h1{margin:0;font-size:27px}
+header p{margin-bottom:0}
+.container{
+ max-width:900px;
+ margin:auto;
+ padding:16px;
+}
+.welcome,.district-box,.page-content{
+ background:white;
+ padding:18px;
+ border-radius:14px;
+ margin-bottom:16px;
+}
+select{
+ width:100%;
+ padding:13px;
+ border:1px solid #ccc;
+ border-radius:9px;
+ font-size:16px;
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+.item{
+ background:white;
+ border:1px solid #dce9df;
+ border-radius:13px;
+ padding:20px 8px;
+ text-align:center;
+ font-weight:bold;
+ cursor:pointer;
+ font-size:15px;
+}
+.item:active{background:#dcefe4}
+.item span{
+ display:block;
+ font-size:29px;
+ margin-bottom:8px;
+}
+button{
+ background:#075b46;
+ color:white;
+ border:0;
+ border-radius:9px;
+ padding:12px 18px;
+ font-size:15px;
+ cursor:pointer;
+}
+.hidden{display:none}
+.info{
+ background:#f2f7f4;
+ border-radius:10px;
+ padding:14px;
+ margin-top:12px;
+ line-height:1.8;
+}
+footer{
+ text-align:center;
+ padding:22px;
+ color:#66776d;
+}
+</style>
 </head>
+
 <body>
-  <header>
-    <h1>আমার রংপুর</h1>
-    <p>Amar Rangpur – Digital Regional Platform</p>
-  </header>
 
-  <main class="container">
-    <section class="welcome">
-      <h2>স্বাগতম আমার রংপুরে</h2>
-      <p>রংপুর বিভাগের মানুষের জন্য একটি সমন্বিত ডিজিটাল সেবা প্ল্যাটফর্ম।</p>
-    </section>
+<header>
+<h1>আমার রংপুর</h1>
+<p>Amar Rangpur – Digital Regional Platform</p>
+</header>
 
-    <section class="grid">
-      <div class="item"><span>📰</span>স্থানীয় সংবাদ</div>
-      <div class="item"><span>💼</span>চাকরির খবর</div>
-      <div class="item"><span>🎓</span>শিক্ষা</div>
-      <div class="item"><span>🏥</span>স্বাস্থ্যসেবা</div>
-      <div class="item"><span>🌾</span>কৃষি</div>
-      <div class="item"><span>🏞️</span>পর্যটন</div>
-      <div class="item"><span>🏪</span>ব্যবসা ও বাজার</div>
-      <div class="item"><span>🚌</span>পরিবহন</div>
-      <div class="item"><span>🏛️</span>সরকারি সেবা</div>
-      <div class="item"><span>🤝</span>মানবিক সহায়তা</div>
-      <div class="item"><span>🩸</span>রক্তদাতা</div>
-      <div class="item"><span>☎️</span>জরুরি যোগাযোগ</div>
-    </section>
-  </main>
+<main class="container">
 
-  <footer>© 2026 Amar Rangpur | সকলের জন্য ডিজিটাল রংপুর</footer>
+<div id="home">
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<section class="welcome">
+<h2>স্বাগতম আমার রংপুরে</h2>
+<p>রংপুর বিভাগের মানুষের জন্য একটি সমন্বিত ডিজিটাল সেবা প্ল্যাটফর্ম।</p>
+</section>
 
-  <script>
-    const SUPABASE_URL = "https://hfvejoefikcpxfwtvixc.supabase.co";
+<section class="district-box">
+<h3>আপনার জেলা নির্বাচন করুন</h3>
+<select id="district">
+<option value="">জেলা নির্বাচন করুন</option>
+<option>রংপুর</option>
+<option>দিনাজপুর</option>
+<option>কুড়িগ্রাম</option>
+<option>গাইবান্ধা</option>
+<option>নীলফামারী</option>
+<option>লালমনিরহাট</option>
+<option>ঠাকুরগাঁও</option>
+<option>পঞ্চগড়</option>
+</select>
+</section>
 
-  const SUPABASE_KEY = "sb_publishable_P03pAcJGQlMgSCb1vz_twg_J2cX8peP";
+<section class="grid" id="menu"></section>
+</div>
 
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+<section id="inside" class="hidden">
+<button onclick="goHome()">← মূল পাতায় ফিরে যান</button>
+<div class="page-content">
+<h2 id="pageTitle"></h2>
+<p id="pageDescription"></p>
+<div class="info" id="pageInfo"></div>
+</div>
+</section>
 
-  
-  const status = document.createElement("p");
+</main>
 
-status.textContent = supabaseClient
-  ? "Supabase Client তৈরি হয়েছে।"
-  : "Supabase সংযোগ তৈরি হয়নি।";
+<footer>
+© 2026 Amar Rangpur | সকলের জন্য ডিজিটাল রংপুর
+</footer>
 
-document.querySelector("footer").after(status);
-  </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL =
+"https://hfvejoefikcpxfwtvixc.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_P03pAcJGQlMgSCb1vz_twg_J2cX8peP";
+
+const supabaseClient =
+window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+const sections = [
+{
+icon:"📰",
+name:"স্থানীয় সংবাদ",
+desc:"রংপুর বিভাগের স্থানীয় সংবাদ ও গুরুত্বপূর্ণ খবর।",
+info:"এখানে জেলার সংবাদ, স্থানীয় ঘটনা এবং যাচাইকৃত গুরুত্বপূর্ণ আপডেট প্রকাশ করা হবে।"
+},
+{
+icon:"💼",
+name:"চাকরির খবর",
+desc:"চাকরি ও নিয়োগ বিজ্ঞপ্তি।",
+info:"এখানে সরকারি ও বেসরকারি চাকরির বিজ্ঞপ্তি, আবেদনের সময়সীমা এবং অফিসিয়াল আবেদনের লিংক থাকবে।"
+},
+{
+icon:"🎓",
+name:"শিক্ষা",
+desc:"শিক্ষা ও শিক্ষাপ্রতিষ্ঠানের তথ্য।",
+info:"এখানে স্কুল, কলেজ, বিশ্ববিদ্যালয়, ভর্তি বিজ্ঞপ্তি ও পরীক্ষার তথ্য থাকবে।"
+},
+{
+icon:"🏥",
+name:"স্বাস্থ্যসেবা",
+desc:"হাসপাতাল ও স্বাস্থ্যসেবা সংক্রান্ত তথ্য।",
+info:"এখানে হাসপাতাল, স্বাস্থ্যকেন্দ্র এবং যাচাইকৃত স্বাস্থ্যসেবার যোগাযোগের তথ্য থাকবে।"
+},
+{
+icon:"🌾",
+name:"কৃষি",
+desc:"কৃষি ও কৃষকের প্রয়োজনীয় তথ্য।",
+info:"এখানে কৃষি পরামর্শ, ফসল, আবহাওয়া সংক্রান্ত তথ্য এবং কৃষি অফিসের যোগাযোগ থাকবে।"
+},
+{
+icon:"🏞️",
+name:"পর্যটন",
+desc:"রংপুর বিভাগের দর্শনীয় স্থান।",
+info:"এখানে পর্যটন স্থান, যাতায়াত ও ভ্রমণ সংক্রান্ত তথ্য থাকবে।"
+},
+{
+icon:"🏪",
+name:"ব্যবসা ও বাজার",
+desc:"স্থানীয় ব্যবসা ও বাজারের তথ্য।",
+info:"এখানে স্থানীয় বাজার, ব্যবসাপ্রতিষ্ঠান ও পণ্যের তথ্য থাকবে।"
+},
+{
+icon:"🚌",
+name:"পরিবহন",
+desc:"বাস, ট্রেন ও যাতায়াতের তথ্য।",
+info:"এখানে পরিবহন রুট, কাউন্টার এবং যাচাইকৃত সময়সূচির তথ্য থাকবে।"
+},
+{
+icon:"🏛️",
+name:"সরকারি সেবা",
+desc:"সরকারি অফিস ও নাগরিক সেবা।",
+info:"এখানে সরকারি অফিস, সেবা পাওয়ার নিয়ম এবং সরকারি ওয়েবসাইটের লিংক থাকবে।"
+},
+{
+icon:"🤝",
+name:"মানবিক সহায়তা",
+desc:"মানবিক সহায়তা ও সামাজিক উদ্যোগ।",
+info:"এখানে যাচাইকৃত সহায়তা সংস্থা ও তাদের যোগাযোগের তথ্য থাকবে।"
+},
+{
+icon:"🩸",
+name:"রক্তদাতা",
+desc:"রক্তদাতা ও রক্তের প্রয়োজন সংক্রান্ত তথ্য।",
+info:"এখানে স্বেচ্ছায় রক্তদানের তথ্য থাকবে। কারও ব্যক্তিগত ফোন নম্বর বা পরিচয় প্রকাশের আগে সম্মতি নিতে হবে।"
+},
+{
+icon:"☎️",
+name:"জরুরি যোগাযোগ",
+desc:"জরুরি প্রয়োজনে গুরুত্বপূর্ণ যোগাযোগ।",
+info:"বাংলাদেশের জাতীয় জরুরি সেবা: ৯৯৯। অন্যান্য জরুরি নম্বর যুক্ত করার আগে সেগুলো যাচাই করা হবে।"
+}
+];
+
+const menu = document.getElementById("menu");
+
+sections.forEach((section,index)=>{
+const button=document.createElement("button");
+button.className="item";
+button.innerHTML=
+`<span>${section.icon}</span>${section.name}`;
+button.onclick=()=>openSection(index);
+menu.appendChild(button);
+});
+
+function openSection(index){
+const section=sections[index];
+
+document.getElementById("home").classList.add("hidden");
+document.getElementById("inside").classList.remove("hidden");
+
+document.getElementById("pageTitle").textContent=
+section.icon+" "+section.name;
+
+document.getElementById("pageDescription").textContent=
+section.desc;
+
+const district=document.getElementById("district").value;
+
+document.getElementById("pageInfo").textContent=
+(district ? "নির্বাচিত জেলা: "+district+"। " : "")+
+section.info;
+
+window.scrollTo(0,0);
+}
+
+function goHome(){
+document.getElementById("inside").classList.add("hidden");
+document.getElementById("home").classList.remove("hidden");
+window.scrollTo(0,0);
+}
+</script>
+
 </body>
 </html>
