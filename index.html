@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -75,5 +74,20 @@
   </main>
 
   <footer>© 2026 Amar Rangpur | সকলের জন্য ডিজিটাল রংপুর</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL = "https://hfvejoefikcpxfwtvixc.supabase.co";
+
+  const SUPABASE_KEY = "sb_publishable_P03pAcJGQlMgSCb1vz_twg_J2cX8peP";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    console.log("Supabase Connected!");
+  </script>
 </body>
 </html>
