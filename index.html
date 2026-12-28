@@ -40,23 +40,39 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
 <body>
 <header>
  <h1>আমার রংপুর</h1>
- <p>রংপুর বিভাগের মানুষের তথ্য ও সেবার ডিজিটাল প্ল্যাটফর্ম</p>
+ <p>সারা বাংলাদেশের মানুষের তথ্য ও সেবার ডিজিটাল প্ল্যাটফর্ম</p>
 </header>
 
 <main class="container">
 <section id="homePage">
  <div class="card">
-  <h2>আপনার জেলা নির্বাচন করুন</h2>
+  <h2>বাংলাদেশের যেকোনো জেলা নির্বাচন করুন</h2>
   <select id="districtSelect">
-   <option value="">জেলা নির্বাচন করুন</option>
-   <option value="রংপুর">রংপুর</option>
-   <option value="দিনাজপুর">দিনাজপুর</option>
-   <option value="ঠাকুরগাঁও">ঠাকুরগাঁও</option>
-   <option value="পঞ্চগড়">পঞ্চগড়</option>
-   <option value="নীলফামারী">নীলফামারী</option>
-   <option value="লালমনিরহাট">লালমনিরহাট</option>
-   <option value="কুড়িগ্রাম">কুড়িগ্রাম</option>
-   <option value="গাইবান্ধা">গাইবান্ধা</option>
+   <option value="">সব জেলার পোস্ট দেখুন</option>
+   <optgroup label="ঢাকা বিভাগ">
+    <option>ঢাকা</option><option>গাজীপুর</option><option>নারায়ণগঞ্জ</option><option>নরসিংদী</option><option>টাঙ্গাইল</option><option>কিশোরগঞ্জ</option><option>মানিকগঞ্জ</option><option>মুন্সীগঞ্জ</option><option>রাজবাড়ী</option><option>ফরিদপুর</option><option>গোপালগঞ্জ</option><option>মাদারীপুর</option><option>শরীয়তপুর</option>
+   </optgroup>
+   <optgroup label="চট্টগ্রাম বিভাগ">
+    <option>চট্টগ্রাম</option><option>কক্সবাজার</option><option>কুমিল্লা</option><option>ব্রাহ্মণবাড়িয়া</option><option>চাঁদপুর</option><option>ফেনী</option><option>নোয়াখালী</option><option>লক্ষ্মীপুর</option><option>খাগড়াছড়ি</option><option>রাঙ্গামাটি</option><option>বান্দরবান</option>
+   </optgroup>
+   <optgroup label="রাজশাহী বিভাগ">
+    <option>রাজশাহী</option><option>নাটোর</option><option>নওগাঁ</option><option>চাঁপাইনবাবগঞ্জ</option><option>পাবনা</option><option>সিরাজগঞ্জ</option><option>বগুড়া</option><option>জয়পুরহাট</option>
+   </optgroup>
+   <optgroup label="খুলনা বিভাগ">
+    <option>খুলনা</option><option>যশোর</option><option>সাতক্ষীরা</option><option>বাগেরহাট</option><option>নড়াইল</option><option>মাগুরা</option><option>ঝিনাইদহ</option><option>কুষ্টিয়া</option><option>চুয়াডাঙ্গা</option><option>মেহেরপুর</option>
+   </optgroup>
+   <optgroup label="বরিশাল বিভাগ">
+    <option>বরিশাল</option><option>ভোলা</option><option>পটুয়াখালী</option><option>পিরোজপুর</option><option>বরগুনা</option><option>ঝালকাঠি</option>
+   </optgroup>
+   <optgroup label="সিলেট বিভাগ">
+    <option>সিলেট</option><option>মৌলভীবাজার</option><option>হবিগঞ্জ</option><option>সুনামগঞ্জ</option>
+   </optgroup>
+   <optgroup label="রংপুর বিভাগ">
+    <option>রংপুর</option><option>দিনাজপুর</option><option>ঠাকুরগাঁও</option><option>পঞ্চগড়</option><option>নীলফামারী</option><option>লালমনিরহাট</option><option>কুড়িগ্রাম</option><option>গাইবান্ধা</option>
+   </optgroup>
+   <optgroup label="ময়মনসিংহ বিভাগ">
+    <option>ময়মনসিংহ</option><option>জামালপুর</option><option>শেরপুর</option><option>নেত্রকোনা</option>
+   </optgroup>
   </select>
  </div>
 
@@ -110,7 +126,7 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
  </div>
  <div class="card" id="submitCard">
   <h2>নতুন তথ্য জমা দিন</h2>
-  <p class="small">তথ্য জমা দিতে আগে লগইন করুন। আপনার তথ্য প্রশাসকের অনুমোদনের পর প্রকাশিত হবে।</p>
+  <p class="small">লগইন করে তথ্য জমা দিন। তথ্য জমা হলেই সারা বাংলাদেশের ব্যবহারকারীরা দেখতে পারবেন। সঠিক ও যাচাইযোগ্য তথ্য প্রকাশ করুন; অন্যের ব্যক্তিগত তথ্য অনুমতি ছাড়া দেবেন না।</p>
   <input id="postTitle" maxlength="180" placeholder="তথ্যের শিরোনাম">
   <textarea id="postContent" maxlength="10000" placeholder="বিস্তারিত তথ্য লিখুন"></textarea>
   <button id="submitPostBtn" type="button">তথ্য জমা দিন</button>
@@ -423,7 +439,7 @@ async function loadCategoryPosts() {
 // SUBMIT POST
 document.getElementById("submitPostBtn").addEventListener("click", async () => {
   if (!currentUser) {
-    alert("তথ্য জমা দিতে আগে লগইন করুন।");
+    alert("তথ্য প্রকাশ করতে আগে লগইন করুন।");
     return;
   }
   if (!selectedCategory) {
@@ -449,11 +465,12 @@ document.getElementById("submitPostBtn").addEventListener("click", async () => {
       district: district || null,
       title,
       content,
-      status: "pending"
+      status: "published"
     });
     if (error) throw error;
 
-    showMessage("postMessage", "তথ্য জমা হয়েছে। অ্যাডমিন অনুমোদনের পর প্রকাশিত হবে।");
+    showMessage("postMessage", "তথ্য সফলভাবে প্রকাশিত হয়েছে। সারা বাংলাদেশের ব্যবহারকারীরা এটি দেখতে পারবেন।");
+    await loadCategoryPosts();
     document.getElementById("postTitle").value = "";
     document.getElementById("postContent").value = "";
   } catch (error) {
