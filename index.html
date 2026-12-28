@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#075b46">
 <title>আমার রংপুর | Amar Rangpur</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://jsdelivr.net"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -227,445 +227,119 @@ footer{
 </footer>
 
 <script>
-
 // SUPABASE CONNECTION
-const SUPABASE_URL = "https://hfvejoefikcpxfwtvixc.supabase.co";
+const SUPABASE_URL = "https://supabase.co";
 const SUPABASE_KEY = "sb_publishable_P03pAcJGQlMgSCb1vz_twg_J2cX8peP";
+const SITE_URL = "https://github.io";
 
-const SITE_URL = "https://siddikcreator4-2027.github.io/amar-rangpur/";
-
-const supabaseClient = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    detectSessionInUrl: true,
+    persistSession: true,
+    autoRefreshToken: true
+  }
+});
 
 let currentUser = null;
 let isAdmin = false;
 let selectedCategory = "";
 
-// HTML নিরাপদে দেখানোর জন্য
 function safeText(value){
- return String(value ?? "").replace(/[&<>"']/g,function(c){
-  return {
-   "&":"&amp;",
-   "<":"&lt;",
-   ">":"&gt;",
-   '"':"&quot;",
-   "'":"&#039;"
-  }[c];
- });
+  return String(value ?? "").replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
 }
 
-function showMessage(id,message){
- document.getElementById(id).textContent = message;
+function showMessage(id, message){
+  document.getElementById(id).textContent = message;
 }
 
 function showPage(page){
- document.getElementById("homePage").classList.add("hidden");
- document.getElementById("categoryPage").classList.add("hidden");
- document.getElementById("adminPage").classList.add("hidden");
- document.getElementById(page).classList.remove("hidden");
+  document.getElementById("homePage").classList.add("hidden");
+  document.getElementById("categoryPage").classList.add("hidden");
+  document.getElementById("adminPage").classList.add("hidden");
+  document.getElementById(page).classList.remove("hidden");
 }
 
 // AUTH STATUS
-async function updateAuth(){
+async function applySession(session){
+  currentUser = session ? session.user : null;
+  isAdmin = false;
 
- const {data:{session},error:sessionError} =
-  await supabaseClient.auth.getSession();
-
- if(sessionError){
-  console.error(sessionError);
- }
-
- currentUser = session ? session.user : null;
- isAdmin = false;
-
- if(currentUser){
-  const {data,error} = await supabaseClient.rpc("is_app_admin");
-  if(!error) isAdmin = data === true;
- }
-
- document.getElementById("authForms").classList.toggle("hidden",!!currentUser);
- document.getElementById("loggedInBox").classList.toggle("hidden",!currentUser);
-
- if(currentUser){
-
-  document.getElementById("userEmail").textContent =
-   "লগইন করা হয়েছে: " + currentUser.email;
-
-  document.getElementById("authStatus").textContent =
-   isAdmin ? "আপনি অ্যাডমিন হিসেবে লগইন করেছেন।" :
-   "আপনি সদস্য হিসেবে লগইন করেছেন।";
-
-  if(isAdmin){
-   let old = document.getElementById("adminOpenBtn");
-
-   if(!old){
-    const btn = document.createElement("button");
-    btn.id = "adminOpenBtn";
-    btn.textContent = "অ্যাডমিন প্যানেল";
-    btn.onclick = openAdmin;
-    document.getElementById("loggedInBox").appendChild(btn);
-   }
-
-  }else{
-   const old = document.getElementById("adminOpenBtn");
-   if(old) old.remove();
+  if(currentUser){
+    try {
+      const {data, error} = await supabaseClient.rpc("is_app_admin");
+      if(!error && data === true) isAdmin = true;
+    } catch(e) {
+      console.warn("Admin check skipped:", e);
+    }
   }
 
- }else{
+  document.getElementById("authForms").classList.toggle("hidden", !!currentUser);
+  document.getElementById("loggedInBox").classList.toggle("hidden", !currentUser);
 
-  document.getElementById("authStatus").textContent =
-   "আপনি এখনো লগইন করেননি।";
+  if(currentUser){
+    document.getElementById("userEmail").textContent = "লগইন করা হয়েছে: " + currentUser.email;
+    document.getElementById("authStatus").textContent = isAdmin
+      ? "আপনি অ্যাডমিন হিসেবে লগইন করেছেন।"
+      : "আপনি সদস্য হিসেবে লগইন করেছেন।";
 
-  const old = document.getElementById("adminOpenBtn");
-  if(old) old.remove();
- }
+    if(isAdmin){
+      if(!document.getElementById("adminOpenBtn")){
+        const btn = document.createElement("button");
+        btn.id = "adminOpenBtn";
+        btn.textContent = "অ্যাডমিন প্যানেল";
+        btn.onclick = openAdmin;
+        document.getElementById("loggedInBox").appendChild(btn);
+      }
+    } else {
+      const old = document.getElementById("adminOpenBtn");
+      if(old) old.remove();
+    }
+  } else {
+    document.getElementById("authStatus").textContent = "আপনি এখনো লগইন করেননি।";
+    const old = document.getElementById("adminOpenBtn");
+    if(old) old.remove();
+  }
+}
+
+// URL-এ কোনো OAuth এরর থাকলে তা দেখানো
+function checkUrlError(){
+  const hash = window.location.hash || window.location.search;
+  if(hash.includes("error_description=")){
+    const params = new URLSearchParams(hash.replace(/^#/, "?"));
+    const errDesc = params.get("error_description");
+    if(errDesc) alert("লগইন ত্রুটি: " + decodeURIComponent(errDesc.replace(/\+/g, " ")));
+  }
 }
 
 // REGISTER
-document.getElementById("registerBtn").addEventListener("click",async()=>{
-
- const email = document.getElementById("regEmail").value.trim();
- const password = document.getElementById("regPassword").value;
-
- if(!email || password.length < 6){
-  alert("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");
-  return;
- }
-
- const {data,error} = await supabaseClient.auth.signUp({
-  email:email,
-  password:password,
-  options:{
-   emailRedirectTo:SITE_URL
+document.getElementById("registerBtn").addEventListener("click", async()=>{
+  const email = document.getElementById("regEmail").value.trim();
+  const password = document.getElementById("regPassword").value;
+  if(!email || password.length < 6){
+    alert("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");
+    return;
   }
- });
-
- if(error){
-  alert("নিবন্ধন হয়নি: " + error.message);
-  return;
- }
-
- alert(
-  data.session
-  ? "নিবন্ধন সফল হয়েছে।"
-  : "নিবন্ধনের অনুরোধ সফল হয়েছে। ইমেইল ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।"
- );
+  const {data, error} = await supabaseClient.auth.signUp({
+    email, password, options:{ emailRedirectTo: SITE_URL }
+  });
+  if(error){ alert("নিবন্ধন হয়নি: " + error.message); return; }
+  alert(data.session ? "নিবন্ধন সফল হয়েছে।" : "নিবন্ধনের অনুরোধ সফল হয়েছে। ইমেইল ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।");
 });
 
-// RESEND CONFIRMATION EMAIL
-document.getElementById("resendConfirmBtn").addEventListener("click",async()=>{
-
- const email = document.getElementById("regEmail").value.trim();
-
- if(!email){
-  alert("আপনার নিবন্ধিত ইমেইল লিখুন।");
-  return;
- }
-
- const {error} = await supabaseClient.auth.resend({
-  type:"signup",
-  email:email,
-  options:{
-   emailRedirectTo:SITE_URL
-  }
- });
-
- if(error){
-  alert("ইমেইল পাঠানো যায়নি: " + error.message);
-  return;
- }
-
- alert("কনফার্মেশন ইমেইল পাঠানোর অনুরোধ সফল হয়েছে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।");
+// RESEND CONFIRMATION
+document.getElementById("resendConfirmBtn").addEventListener("click", async()=>{
+  const email = document.getElementById("regEmail").value.trim();
+  if(!email){ alert("আপনার নিবন্ধিত ইমেইল লিখুন।"); return; }
+  const {error} = await supabaseClient.auth.resend({
+    type:"signup", email, options:{ emailRedirectTo: SITE_URL }
+  });
+  if(error){ alert("ইমেইল পাঠানো যায়নি: " + error.message); return; }
+  alert("কনফার্মেশন ইমেইল আবার পাঠানো হয়েছে।");
 });
 
 // LOGIN
-document.getElementById("loginBtn").addEventListener("click",async()=>{
-
- const email = document.getElementById("loginEmail").value.trim();
- const password = document.getElementById("loginPassword").value;
-
- if(!email || !password){
-  alert("ইমেইল ও পাসওয়ার্ড দিন।");
-  return;
- }
-
- const {error} = await supabaseClient.auth.signInWithPassword({
-  email:email,
-  password:password
- });
-
- if(error){
-  alert("লগইন হয়নি: " + error.message);
-  return;
- }
-
- await updateAuth();
- alert("লগইন সফল হয়েছে।");
-});
-
-// GOOGLE LOGIN
-document.getElementById("googleLoginBtn").addEventListener("click",async()=>{
-
- const {error} = await supabaseClient.auth.signInWithOAuth({
-  provider:"google",
-  options:{
-   redirectTo:SITE_URL
-  }
- });
-
- if(error){
-  alert("Google লগইন হয়নি: " + error.message);
- }
-});
-
-// LOGOUT
-document.getElementById("logoutBtn").addEventListener("click",async()=>{
-
- const {error} = await supabaseClient.auth.signOut();
-
- if(error){
-  alert(error.message);
-  return;
- }
-
- currentUser = null;
- isAdmin = false;
-
- await updateAuth();
- showPage("homePage");
-
- alert("লগআউট হয়েছে।");
-});
-
-// OPEN CATEGORY
-document.querySelectorAll(".category").forEach(item=>{
-
- item.addEventListener("click",async()=>{
-
-  selectedCategory = item.dataset.category;
-
-  document.getElementById("categoryTitle").textContent = selectedCategory;
-  document.getElementById("postMessage").textContent = "";
-  document.getElementById("postTitle").value = "";
-  document.getElementById("postContent").value = "";
-
-  showPage("categoryPage");
-
-  await loadCategoryPosts();
- });
-});
-
-document.getElementById("backHome").onclick=()=>{
- showPage("homePage");
-};
-
-document.getElementById("adminBack").onclick=()=>{
- showPage("homePage");
-};
-
-// LOAD CATEGORY POSTS
-async function loadCategoryPosts(){
-
- const box = document.getElementById("categoryPosts");
- box.textContent = "তথ্য লোড হচ্ছে...";
-
- let query = supabaseClient
-  .from("posts")
-  .select("*")
-  .eq("category",selectedCategory)
-  .eq("status","published")
-  .order("created_at",{ascending:false});
-
- const district = document.getElementById("districtSelect").value;
-
- if(district){
-  query = query.eq("district",district);
- }
-
- const {data,error} = await query;
-
- if(error){
-  box.textContent = "তথ্য লোড করা যায়নি।";
-  console.error(error);
-  return;
- }
-
- box.innerHTML = "";
-
- if(!data || data.length===0){
-  box.textContent = "এখনো কোনো প্রকাশিত তথ্য নেই।";
-  return;
- }
-
- data.forEach(post=>{
-
-  const div = document.createElement("div");
-  div.className = "post";
-
-  div.innerHTML =
-   "<h3>"+safeText(post.title)+"</h3>"+
-   "<p>"+safeText(post.content)+"</p>"+
-   "<p class='small'>জেলা: "+safeText(post.district || "উল্লেখ নেই")+"</p>";
-
-  box.appendChild(div);
- });
-}
-
-// SUBMIT POST
-document.getElementById("submitPostBtn").addEventListener("click",async()=>{
-
- if(!currentUser){
-  alert("তথ্য জমা দিতে আগে লগইন করুন।");
-  return;
- }
-
- const title = document.getElementById("postTitle").value.trim();
- const content = document.getElementById("postContent").value.trim();
- const district = document.getElementById("districtSelect").value;
-
- if(!title || !content){
-  alert("শিরোনাম ও বিস্তারিত তথ্য লিখুন।");
-  return;
- }
-
- const {error} = await supabaseClient.from("posts").insert({
-  user_id:currentUser.id,
-  category:selectedCategory,
-  district:district || null,
-  title:title,
-  content:content,
-  status:"pending"
- });
-
- if(error){
-  showMessage("postMessage","তথ্য জমা হয়নি: "+error.message);
-  return;
- }
-
- showMessage("postMessage","তথ্য জমা হয়েছে। অ্যাডমিন অনুমোদনের পর প্রকাশিত হবে।");
-
- document.getElementById("postTitle").value = "";
- document.getElementById("postContent").value = "";
-});
-
-// ADMIN PANEL
-async function openAdmin(){
-
- if(!currentUser || !isAdmin){
-  alert("অ্যাডমিন অনুমতি নেই।");
-  return;
- }
-
- showPage("adminPage");
-
- const box = document.getElementById("adminPosts");
- box.textContent = "তথ্য লোড হচ্ছে...";
-
- const {data,error} = await supabaseClient
-  .from("posts")
-  .select("*")
-  .eq("status","pending")
-  .order("created_at",{ascending:false});
-
- if(error){
-  box.textContent = "তথ্য লোড হয়নি: " + error.message;
-  return;
- }
-
- box.innerHTML = "";
-
- if(!data || data.length===0){
-  box.textContent = "অনুমোদনের অপেক্ষায় কোনো তথ্য নেই।";
-  return;
- }
-
- data.forEach(post=>{
-
-  const div = document.createElement("div");
-  div.className = "post";
-
-  div.innerHTML =
-   "<h3>"+safeText(post.title)+"</h3>"+
-   "<p>"+safeText(post.content)+"</p>"+
-   "<p class='small'>বিভাগ: "+safeText(post.category)+
-   " | জেলা: "+safeText(post.district || "উল্লেখ নেই")+"</p>"+
-   "<button class='approve'>প্রকাশ করুন</button>"+
-   "<button class='reject danger'>বাতিল করুন</button>"+
-   "<button class='delete secondary'>মুছে ফেলুন</button>";
-
-  div.querySelector(".approve").onclick=()=>{
-   moderatePost(post.id,"published");
-  };
-
-  div.querySelector(".reject").onclick=()=>{
-   moderatePost(post.id,"rejected");
-  };
-
-  div.querySelector(".delete").onclick=()=>{
-   deletePost(post.id);
-  };
-
-  box.appendChild(div);
- });
-}
-
-// ADMIN MODERATION
-async function moderatePost(id,status){
-
- if(!isAdmin) return;
-
- const {error} = await supabaseClient
-  .from("posts")
-  .update({status:status})
-  .eq("id",id);
-
- if(error){
-  alert("পরিবর্তন হয়নি: " + error.message);
-  return;
- }
-
- alert(status==="published" ? "তথ্য প্রকাশিত হয়েছে।" : "তথ্য বাতিল করা হয়েছে।");
-
- await openAdmin();
-}
-
-// ADMIN DELETE
-async function deletePost(id){
-
- if(!isAdmin) return;
-
- if(!confirm("আপনি কি সত্যিই এই তথ্য মুছে ফেলতে চান?")) return;
-
- const {error} = await supabaseClient
-  .from("posts")
-  .delete()
-  .eq("id",id);
-
- if(error){
-  alert("মুছে ফেলা যায়নি: " + error.message);
-  return;
- }
-
- alert("তথ্য মুছে ফেলা হয়েছে।");
-
- await openAdmin();
-}
-
-// AUTH EVENT
-supabaseClient.auth.onAuthStateChange(()=>{
- setTimeout(async()=>{
-  await updateAuth();
- },0);
-});
-
-// START
-(async()=>{
- await updateAuth();
-})();
-
-</script>
-
-</body>
-</html>
+document.getElementById("loginBtn").addEventListener("click", async()=>{
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
