@@ -5,10 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#075b46">
 <title>আমার রংপুর | Amar Rangpur</title>
-
-<!-- Supabase JavaScript v2 -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f2f7f4;color:#18352c}
@@ -34,6 +31,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .post{border:1px solid #e1e9e4;padding:12px;border-radius:9px;margin:10px 0;background:#fff}
 .post h3{margin:5px 0}
 footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
+.callButton{display:inline-block;background:#087456;color:white;padding:10px 15px;border-radius:8px;text-decoration:none;margin-top:5px}
 @media(max-width:420px){.grid{gap:8px}.category{font-size:13px;padding:14px 5px}}
 </style>
 </head>
@@ -42,7 +40,6 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
  <h1>আমার রংপুর</h1>
  <p>সারা বাংলাদেশের মানুষের তথ্য ও সেবার ডিজিটাল প্ল্যাটফর্ম</p>
 </header>
-
 <main class="container">
 <section id="homePage">
  <div class="card">
@@ -75,7 +72,6 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
    </optgroup>
   </select>
  </div>
-
  <div class="card">
   <h2>আমাদের বিভাগসমূহ</h2>
   <div class="grid">
@@ -93,7 +89,6 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
    <div class="category" data-category="জরুরি যোগাযোগ"><span>🚨</span>জরুরি যোগাযোগ</div>
   </div>
  </div>
-
  <div class="card">
   <h2>সদস্য অ্যাকাউন্ট</h2>
   <div id="authStatus" class="message" aria-live="polite">লগইন অবস্থা যাচাই হচ্ছে...</div>
@@ -116,7 +111,6 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
   </div>
  </div>
 </section>
-
 <section id="categoryPage" class="hidden">
  <div class="card">
   <button class="secondary" id="backHome" type="button">← হোমে ফিরে যান</button>
@@ -126,7 +120,7 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
  </div>
  <div class="card" id="submitCard">
   <h2>নতুন তথ্য জমা দিন</h2>
-  <p class="small">লগইন করে তথ্য জমা দিন। তথ্য জমা হলেই সারা বাংলাদেশের ব্যবহারকারীরা দেখতে পারবেন। সঠিক ও যাচাইযোগ্য তথ্য প্রকাশ করুন; অন্যের ব্যক্তিগত তথ্য অনুমতি ছাড়া দেবেন না।</p>
+  <p class="small">লগইন করে তথ্য জমা দিন। তথ্য জমা হলেই সারা বাংলাদেশের ব্যবহারকারীরা দেখতে পারবেন। সঠিক ও যাচাইযোগ্য তথ্য প্রকাশ করুন। অন্যের ব্যক্তিগত তথ্য অনুমতি ছাড়া দেবেন না।</p>
   <input id="postTitle" maxlength="180" placeholder="তথ্যের শিরোনাম">
   <textarea id="postContent" maxlength="10000" placeholder="বিস্তারিত তথ্য লিখুন"></textarea>
   <button id="submitPostBtn" type="button">তথ্য জমা দিন</button>
@@ -138,45 +132,21 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
   <button class="secondary" id="emergencyBack" type="button">← হোমে ফিরে যান</button>
   <h2>🚨 জরুরি যোগাযোগ কেন্দ্র</h2>
   <p class="small">নিজের এলাকার জরুরি সেবা ও যোগাযোগের তথ্য খুঁজুন।</p>
-
-  <select id="emDivision">
-   <option value="">বিভাগ নির্বাচন করুন</option>
-   <option>ঢাকা</option>
-   <option>চট্টগ্রাম</option>
-   <option>রাজশাহী</option>
-   <option>খুলনা</option>
-   <option>বরিশাল</option>
-   <option>সিলেট</option>
-   <option>রংপুর</option>
-   <option>ময়মনসিংহ</option>
-  </select>
-
-  <select id="emDistrict">
-   <option value="">প্রথমে বিভাগ নির্বাচন করুন</option>
-  </select>
-
-  <select id="emUpazila">
-   <option value="">উপজেলা নির্বাচন করুন</option>
-  </select>
-
-  <select id="emUnion">
-   <option value="">ইউনিয়ন নির্বাচন করুন</option>
-  </select>
-
+  <select id="emDivision"><option value="">বিভাগ নির্বাচন করুন</option></select>
+  <select id="emDistrict"><option value="">প্রথমে বিভাগ নির্বাচন করুন</option></select>
+  <select id="emUpazila"><option value="">উপজেলা নির্বাচন করুন</option></select>
+  <select id="emUnion"><option value="">ইউনিয়ন নির্বাচন করুন</option></select>
   <button id="searchEmergency" type="button">যোগাযোগ খুঁজুন</button>
-  <div id="emergencyResults"></div>
+  <div id="emergencyResults" aria-live="polite"></div>
  </div>
-
  <div class="card">
   <h2>নতুন জরুরি যোগাযোগের তথ্য দিন</h2>
-  <p class="small">শুধু সঠিক ও প্রকাশের অনুমতি আছে এমন তথ্য জমা দিন।</p>
-
+  <p class="small">শুধু সঠিক, প্রকাশের অনুমতি আছে এমন প্রতিষ্ঠানের বা ব্যক্তির যোগাযোগের তথ্য জমা দিন। ব্যক্তিগত ফোন নম্বর অনুমতি ছাড়া প্রকাশ করবেন না।</p>
   <input id="emService" placeholder="সেবার নাম: যেমন হাসপাতাল বা থানা">
   <input id="emContactName" placeholder="যোগাযোগের ব্যক্তি বা প্রতিষ্ঠানের নাম">
   <input id="emPhone" type="tel" placeholder="মোবাইল বা ফোন নম্বর">
   <input id="emAddress" placeholder="ঠিকানা">
   <textarea id="emDetails" placeholder="সেবার বিস্তারিত তথ্য"></textarea>
-
   <button id="submitEmergency" type="button">যোগাযোগের তথ্য জমা দিন</button>
   <div id="emergencyMessage" class="message"></div>
  </div>
@@ -190,1018 +160,435 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
  </div>
 </section>
 </main>
-
 <footer>© আমার রংপুর | Amar Rangpur<br>জনসেবায় তথ্য, সহযোগিতা ও সংযোগ</footer>
 
 <script>
 "use strict";
-
-// Supabase project configuration
 const SUPABASE_URL = "https://hfvejoefikcpxfwtvixc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_P03pAcJGQlMgSCb1vz_twg_J2cX8peP";
 const SITE_URL = "https://siddikcreator4-2027.github.io/amar-rangpur/";
 
-// Stop early with a readable message if the Supabase CDN did not load.
 if (!window.supabase || !window.supabase.createClient) {
-  document.getElementById("authStatus").textContent =
-    "Supabase লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজটি আবার খুলুন।";
+  document.getElementById("authStatus").textContent = "Supabase লাইব্রেরি লোড হয়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।";
   throw new Error("Supabase JS library was not loaded.");
 }
-
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-    flowType: "pkce"
-  }
+const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}
 });
+let currentUser=null,isAdmin=false,selectedCategory="",authBusy=false;
 
-let currentUser = null;
-let isAdmin = false;
-let selectedCategory = "";
-let authBusy = false;
-
-function safeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
-  }[c]));
+function safeText(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 }
-
-function showMessage(id, message) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = message;
+function showMessage(id,message){
+  const el=document.getElementById(id);
+  if(el) el.textContent=message;
 }
-
-function showPage(pageId) {
-  ["homePage", "categoryPage", "adminPage", "emergencyPage"].forEach(id =>
-    document.getElementById(id).classList.toggle("hidden", id !== pageId)
-  );
-}
-
-function setAuthButtonsDisabled(disabled) {
-  ["registerBtn", "resendConfirmBtn", "loginBtn", "googleLoginBtn", "logoutBtn"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = disabled;
+function showPage(pageId){
+  ["homePage","categoryPage","adminPage","emergencyPage"].forEach(id=>{
+    document.getElementById(id).classList.toggle("hidden",id!==pageId);
   });
 }
-
-async function renderSession(session) {
-  currentUser = session?.user ?? null;
-  isAdmin = false;
-
-  if (currentUser) {
-    try {
-      const { data, error } = await supabaseClient.rpc("is_app_admin");
-      if (error) console.error("Admin check error:", error);
-      else isAdmin = data === true;
-    } catch (err) {
-      console.error("Admin check failed:", err);
-    }
+function setAuthButtonsDisabled(disabled){
+  ["registerBtn","resendConfirmBtn","loginBtn","googleLoginBtn","logoutBtn"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.disabled=disabled;
+  });
+}
+async function renderSession(session){
+  currentUser=session?.user??null;
+  isAdmin=false;
+  if(currentUser){
+    try{
+      const {data,error}=await supabaseClient.rpc("is_app_admin");
+      if(error) console.error("Admin check error:",error);
+      else isAdmin=data===true;
+    }catch(error){console.error("Admin check failed:",error);}
   }
-
-  document.getElementById("authForms").classList.toggle("hidden", !!currentUser);
-  document.getElementById("loggedInBox").classList.toggle("hidden", !currentUser);
-
-  const oldAdminButton = document.getElementById("adminOpenBtn");
-  if (oldAdminButton) oldAdminButton.remove();
-
-  if (currentUser) {
-    document.getElementById("userEmail").textContent =
-      "লগইন করা হয়েছে: " + (currentUser.email || "ইমেইল পাওয়া যায়নি");
-    document.getElementById("authStatus").textContent = isAdmin
-      ? "আপনি অ্যাডমিন হিসেবে লগইন করেছেন।"
-      : "আপনি সদস্য হিসেবে লগইন করেছেন।";
-
-    if (isAdmin) {
-      const btn = document.createElement("button");
-      btn.id = "adminOpenBtn";
-      btn.type = "button";
-      btn.textContent = "অ্যাডমিন প্যানেল";
-      btn.addEventListener("click", openAdmin);
+  document.getElementById("authForms").classList.toggle("hidden",!!currentUser);
+  document.getElementById("loggedInBox").classList.toggle("hidden",!currentUser);
+  const oldButton=document.getElementById("adminOpenBtn");
+  if(oldButton) oldButton.remove();
+  if(currentUser){
+    document.getElementById("userEmail").textContent="লগইন করা হয়েছে: "+(currentUser.email||"ইমেইল পাওয়া যায়নি");
+    document.getElementById("authStatus").textContent=isAdmin?"আপনি অ্যাডমিন হিসেবে লগইন করেছেন।":"আপনি সদস্য হিসেবে লগইন করেছেন।";
+    if(isAdmin){
+      const btn=document.createElement("button");
+      btn.id="adminOpenBtn";btn.type="button";btn.textContent="অ্যাডমিন প্যানেল";
+      btn.addEventListener("click",openAdmin);
       document.getElementById("loggedInBox").appendChild(btn);
     }
-  } else {
-    document.getElementById("authStatus").textContent = "আপনি এখনো লগইন করেননি।";
+  }else{
+    document.getElementById("authStatus").textContent="আপনি এখনো লগইন করেননি।";
+  }
+}
+function showAuthError(error,prefix){
+  console.error(prefix,error);
+  alert(prefix+": "+(error?.message||"অজানা সমস্যা হয়েছে।"));
+}
+function checkAuthUrlError(){
+  const params=new URLSearchParams(window.location.search);
+  const hashParams=new URLSearchParams((window.location.hash||"").replace(/^#/,""));
+  const description=params.get("error_description")||hashParams.get("error_description")||params.get("error")||hashParams.get("error");
+  if(description){
+    alert("লগইন ত্রুটি: "+description.replace(/\+/g," "));
+    window.history.replaceState({},document.title,SITE_URL);
   }
 }
 
-function showAuthError(error, prefix) {
-  console.error(prefix, error);
-  const message = error?.message || "অজানা সমস্যা হয়েছে।";
-  alert(prefix + ": " + message);
-}
-
-function checkAuthUrlError() {
-  const params = new URLSearchParams(window.location.search);
-  const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
-  const errorDescription =
-    params.get("error_description") || hashParams.get("error_description") ||
-    params.get("error") || hashParams.get("error");
-
-  if (errorDescription) {
-    alert("লগইন ত্রুটি: " + errorDescription.replace(/\+/g, " "));
-    window.history.replaceState({}, document.title, SITE_URL);
-  }
-}
-
-// REGISTER
-document.getElementById("registerBtn").addEventListener("click", async () => {
-  if (authBusy) return;
-  const email = document.getElementById("regEmail").value.trim();
-  const password = document.getElementById("regPassword").value;
-  if (!email || password.length < 6) {
-    alert("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");
-    return;
-  }
-
-  authBusy = true;
-  setAuthButtonsDisabled(true);
-  try {
-    const { data, error } = await supabaseClient.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: SITE_URL }
-    });
-    if (error) throw error;
-    alert(data.session
-      ? "নিবন্ধন সফল হয়েছে। আপনি লগইন হয়েছেন।"
-      : "নিবন্ধনের অনুরোধ সফল হয়েছে। ইমেইলের ইনবক্স ও স্প্যাম ফোল্ডারে কনফার্মেশন লিংক দেখুন।");
-    if (data.session) await renderSession(data.session);
-  } catch (error) {
-    showAuthError(error, "নিবন্ধন হয়নি");
-  } finally {
-    authBusy = false;
-    setAuthButtonsDisabled(false);
-  }
+// ACCOUNT REGISTRATION
+document.getElementById("registerBtn").addEventListener("click",async()=>{
+  if(authBusy)return;
+  const email=document.getElementById("regEmail").value.trim();
+  const password=document.getElementById("regPassword").value;
+  if(!email||password.length<6){alert("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");return;}
+  authBusy=true;setAuthButtonsDisabled(true);
+  try{
+    const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:SITE_URL}});
+    if(error)throw error;
+    alert(data.session?"নিবন্ধন সফল হয়েছে।":"নিবন্ধনের অনুরোধ সফল হয়েছে। ইমেইল ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।");
+    if(data.session)await renderSession(data.session);
+  }catch(error){showAuthError(error,"নিবন্ধন হয়নি");}
+  finally{authBusy=false;setAuthButtonsDisabled(false);}
 });
 
-// RESEND CONFIRMATION EMAIL
-document.getElementById("resendConfirmBtn").addEventListener("click", async () => {
-  if (authBusy) return;
-  const email = document.getElementById("regEmail").value.trim();
-  if (!email) {
-    alert("উপরের নতুন অ্যাকাউন্ট তৈরির ঘরে আপনার ইমেইল লিখুন।");
-    return;
-  }
-
-  authBusy = true;
-  setAuthButtonsDisabled(true);
-  try {
-    const { error } = await supabaseClient.auth.resend({
-      type: "signup",
-      email,
-      options: { emailRedirectTo: SITE_URL }
-    });
-    if (error) throw error;
-    alert("কনফার্মেশন ইমেইল পাঠানোর অনুরোধ হয়েছে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।");
-  } catch (error) {
-    showAuthError(error, "ইমেইল পাঠানো যায়নি");
-  } finally {
-    authBusy = false;
-    setAuthButtonsDisabled(false);
-  }
+// RESEND CONFIRMATION
+document.getElementById("resendConfirmBtn").addEventListener("click",async()=>{
+  if(authBusy)return;
+  const email=document.getElementById("regEmail").value.trim();
+  if(!email){alert("নতুন অ্যাকাউন্ট তৈরির ঘরে ইমেইল লিখুন।");return;}
+  authBusy=true;setAuthButtonsDisabled(true);
+  try{
+    const {error}=await supabaseClient.auth.resend({type:"signup",email,options:{emailRedirectTo:SITE_URL}});
+    if(error)throw error;
+    alert("কনফার্মেশন ইমেইল পাঠানোর অনুরোধ হয়েছে।");
+  }catch(error){showAuthError(error,"ইমেইল পাঠানো যায়নি");}
+  finally{authBusy=false;setAuthButtonsDisabled(false);}
 });
 
-// EMAIL + PASSWORD LOGIN
-document.getElementById("loginBtn").addEventListener("click", async () => {
-  if (authBusy) return;
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
-  if (!email || !password) {
-    alert("ইমেইল ও পাসওয়ার্ড দিন।");
-    return;
-  }
-
-  authBusy = true;
-  setAuthButtonsDisabled(true);
-  try {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-    await renderSession(data.session);
-    alert("লগইন সফল হয়েছে।");
-  } catch (error) {
-    showAuthError(error, "লগইন হয়নি");
-  } finally {
-    authBusy = false;
-    setAuthButtonsDisabled(false);
-  }
+// LOGIN
+document.getElementById("loginBtn").addEventListener("click",async()=>{
+  if(authBusy)return;
+  const email=document.getElementById("loginEmail").value.trim();
+  const password=document.getElementById("loginPassword").value;
+  if(!email||!password){alert("ইমেইল ও পাসওয়ার্ড দিন।");return;}
+  authBusy=true;setAuthButtonsDisabled(true);
+  try{
+    const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    await renderSession(data.session);alert("লগইন সফল হয়েছে।");
+  }catch(error){showAuthError(error,"লগইন হয়নি");}
+  finally{authBusy=false;setAuthButtonsDisabled(false);}
 });
 
 // GOOGLE LOGIN
-document.getElementById("googleLoginBtn").addEventListener("click", async () => {
-  if (authBusy) return;
-  authBusy = true;
-  setAuthButtonsDisabled(true);
-  try {
-    const { error } = await supabaseClient.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: SITE_URL,
-        queryParams: { prompt: "select_account" }
-      }
+document.getElementById("googleLoginBtn").addEventListener("click",async()=>{
+  if(authBusy)return;
+  authBusy=true;setAuthButtonsDisabled(true);
+  try{
+    const {error}=await supabaseClient.auth.signInWithOAuth({
+      provider:"google",options:{redirectTo:SITE_URL,queryParams:{prompt:"select_account"}}
     });
-    if (error) throw error;
-    // On success, Supabase redirects the browser to Google.
-  } catch (error) {
-    showAuthError(error, "Google লগইন শুরু হয়নি");
-    authBusy = false;
-    setAuthButtonsDisabled(false);
+    if(error)throw error;
+  }catch(error){
+    showAuthError(error,"Google লগইন শুরু হয়নি");
+    authBusy=false;setAuthButtonsDisabled(false);
   }
 });
 
 // LOGOUT
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-  try {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) throw error;
-    await renderSession(null);
-    showPage("homePage");
-    alert("লগআউট হয়েছে।");
-  } catch (error) {
-    showAuthError(error, "লগআউট হয়নি");
-  }
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  try{
+    const {error}=await supabaseClient.auth.signOut();
+    if(error)throw error;
+    await renderSession(null);showPage("homePage");alert("লগআউট হয়েছে।");
+  }catch(error){showAuthError(error,"লগআউট হয়নি");}
 });
 
 // CATEGORY NAVIGATION
-document.querySelectorAll(".category").forEach(item => {
-  item.addEventListener("click", async () => {
-    selectedCategory = item.dataset.category || "";
-    document.getElementById("categoryTitle").textContent = selectedCategory;
-    document.getElementById("postMessage").textContent = "";
-    document.getElementById("postTitle").value = "";
-    document.getElementById("postContent").value = "";
+document.querySelectorAll(".category").forEach(item=>{
+  item.addEventListener("click",async()=>{
+    selectedCategory=item.dataset.category||"";
+    if(selectedCategory==="জরুরি যোগাযোগ"){
+      showPage("emergencyPage");
+      showMessage("emergencyResults","যোগাযোগের তথ্য লোড হচ্ছে...");
+      await loadEmergencyDirectory();
+      return;
+    }
+    document.getElementById("categoryTitle").textContent=selectedCategory;
+    document.getElementById("postMessage").textContent="";
+    document.getElementById("postTitle").value="";
+    document.getElementById("postContent").value="";
     showPage("categoryPage");
     await loadCategoryPosts();
   });
 });
-
-document.getElementById("backHome").addEventListener("click", () => showPage("homePage"));
-document.getElementById("adminBack").addEventListener("click", () => showPage("homePage"));
-
-document.getElementById("districtSelect").addEventListener("change", async () => {
-  if (!document.getElementById("categoryPage").classList.contains("hidden")) {
-    await loadCategoryPosts();
-  }
+document.getElementById("backHome").addEventListener("click",()=>showPage("homePage"));
+document.getElementById("adminBack").addEventListener("click",()=>showPage("homePage"));
+document.getElementById("emergencyBack").addEventListener("click",()=>showPage("homePage"));
+document.getElementById("districtSelect").addEventListener("change",async()=>{
+  if(!document.getElementById("categoryPage").classList.contains("hidden"))await loadCategoryPosts();
 });
 
 // LOAD PUBLISHED POSTS
-async function loadCategoryPosts() {
-  const box = document.getElementById("categoryPosts");
-  box.textContent = "তথ্য লোড হচ্ছে...";
-
-  try {
-    let query = supabaseClient.from("posts").select("id,title,content,district,created_at")
-      .eq("category", selectedCategory)
-      .eq("status", "published")
-      .order("created_at", { ascending: false });
-
-    const district = document.getElementById("districtSelect").value;
-    if (district) query = query.eq("district", district);
-
-    const { data, error } = await query;
-    if (error) throw error;
-
-    box.innerHTML = "";
-    if (!data || data.length === 0) {
-      box.textContent = "এখনো কোনো প্রকাশিত তথ্য নেই।";
-      return;
-    }
-
-    data.forEach(post => {
-      const div = document.createElement("div");
-      div.className = "post";
-      div.innerHTML =
-        "<h3>" + safeText(post.title) + "</h3>" +
-        "<p>" + safeText(post.content).replace(/\n/g, "<br>") + "</p>" +
-        "<p class='small'>জেলা: " + safeText(post.district || "উল্লেখ নেই") + "</p>";
+async function loadCategoryPosts(){
+  const box=document.getElementById("categoryPosts");
+  box.textContent="তথ্য লোড হচ্ছে...";
+  try{
+    let query=supabaseClient.from("posts").select("id,title,content,district,created_at")
+      .eq("category",selectedCategory).eq("status","published").order("created_at",{ascending:false});
+    const district=document.getElementById("districtSelect").value;
+    if(district)query=query.eq("district",district);
+    const {data,error}=await query;
+    if(error)throw error;
+    box.innerHTML="";
+    if(!data||data.length===0){box.textContent="এখনো কোনো প্রকাশিত তথ্য নেই।";return;}
+    data.forEach(post=>{
+      const div=document.createElement("div");div.className="post";
+      div.innerHTML="<h3>"+safeText(post.title)+"</h3><p>"+safeText(post.content).replace(/\n/g,"<br>")+"</p><p class='small'>জেলা: "+safeText(post.district||"উল্লেখ নেই")+"</p>";
       box.appendChild(div);
     });
-  } catch (error) {
-    console.error("Load posts error:", error);
-    box.textContent = "তথ্য লোড করা যায়নি। Supabase সংযোগ ও posts টেবিলের অনুমতি পরীক্ষা করুন।";
+  }catch(error){
+    console.error("Load posts error:",error);
+    box.textContent="তথ্য লোড করা যায়নি। সংযোগ ও posts টেবিলের অনুমতি পরীক্ষা করুন।";
   }
 }
 
 // SUBMIT POST
-document.getElementById("submitPostBtn").addEventListener("click", async () => {
-  if (!currentUser) {
-    alert("তথ্য প্রকাশ করতে আগে লগইন করুন।");
-    return;
-  }
-  if (!selectedCategory) {
-    alert("আগে একটি বিভাগ নির্বাচন করুন।");
-    return;
-  }
-
-  const title = document.getElementById("postTitle").value.trim();
-  const content = document.getElementById("postContent").value.trim();
-  const district = document.getElementById("districtSelect").value;
-
-  if (!title || !content) {
-    alert("শিরোনাম ও বিস্তারিত তথ্য লিখুন।");
-    return;
-  }
-
-  const button = document.getElementById("submitPostBtn");
-  button.disabled = true;
-  try {
-    const { error } = await supabaseClient.from("posts").insert({
-      user_id: currentUser.id,
-      category: selectedCategory,
-      district: district || null,
-      title,
-      content,
-      status: "published"
+document.getElementById("submitPostBtn").addEventListener("click",async()=>{
+  if(!currentUser){alert("তথ্য জমা দিতে আগে লগইন করুন।");return;}
+  if(!selectedCategory){alert("আগে একটি বিভাগ নির্বাচন করুন।");return;}
+  const title=document.getElementById("postTitle").value.trim();
+  const content=document.getElementById("postContent").value.trim();
+  const district=document.getElementById("districtSelect").value;
+  if(!title||!content){alert("শিরোনাম ও বিস্তারিত তথ্য লিখুন।");return;}
+  const button=document.getElementById("submitPostBtn");button.disabled=true;
+  try{
+    const {error}=await supabaseClient.from("posts").insert({
+      user_id:currentUser.id,category:selectedCategory,district:district||null,title,content,status:"published"
     });
-    if (error) throw error;
-
-    showMessage("postMessage", "তথ্য সফলভাবে প্রকাশিত হয়েছে। সারা বাংলাদেশের ব্যবহারকারীরা এটি দেখতে পারবেন।");
+    if(error)throw error;
+    showMessage("postMessage","তথ্য সফলভাবে প্রকাশিত হয়েছে।");
     await loadCategoryPosts();
-    document.getElementById("postTitle").value = "";
-    document.getElementById("postContent").value = "";
-  } catch (error) {
-    console.error("Submit post error:", error);
-    showMessage("postMessage", "তথ্য জমা হয়নি: " + (error.message || "সমস্যা হয়েছে।"));
-  } finally {
-    button.disabled = false;
-  }
+    document.getElementById("postTitle").value="";
+    document.getElementById("postContent").value="";
+  }catch(error){
+    console.error("Submit post error:",error);
+    showMessage("postMessage","তথ্য জমা হয়নি: "+(error.message||"সমস্যা হয়েছে।"));
+  }finally{button.disabled=false;}
 });
 
 // ADMIN PANEL
-async function openAdmin() {
-  if (!currentUser || !isAdmin) {
-    alert("অ্যাডমিন অনুমতি নেই।");
-    return;
-  }
-
+async function openAdmin(){
+  if(!currentUser||!isAdmin){alert("অ্যাডমিন অনুমতি নেই।");return;}
   showPage("adminPage");
-  const box = document.getElementById("adminPosts");
-  box.textContent = "তথ্য লোড হচ্ছে...";
-
-  try {
-    const { data, error } = await supabaseClient.from("posts").select("*")
-      .eq("status", "pending").order("created_at", { ascending: false });
-    if (error) throw error;
-
-    box.innerHTML = "";
-    if (!data || data.length === 0) {
-      box.textContent = "অনুমোদনের অপেক্ষায় কোনো তথ্য নেই।";
-      return;
-    }
-
-    data.forEach(post => {
-      const div = document.createElement("div");
-      div.className = "post";
-      div.innerHTML =
-        "<h3>" + safeText(post.title) + "</h3>" +
-        "<p>" + safeText(post.content).replace(/\n/g, "<br>") + "</p>" +
-        "<p class='small'>বিভাগ: " + safeText(post.category) +
-        " | জেলা: " + safeText(post.district || "উল্লেখ নেই") + "</p>" +
-        "<button class='approve' type='button'>প্রকাশ করুন</button>" +
-        "<button class='reject danger' type='button'>বাতিল করুন</button>" +
-        "<button class='delete secondary' type='button'>মুছে ফেলুন</button>";
-
-      div.querySelector(".approve").addEventListener("click", () => moderatePost(post.id, "published"));
-      div.querySelector(".reject").addEventListener("click", () => moderatePost(post.id, "rejected"));
-      div.querySelector(".delete").addEventListener("click", () => deletePost(post.id));
+  const box=document.getElementById("adminPosts");box.textContent="তথ্য লোড হচ্ছে...";
+  try{
+    const {data,error}=await supabaseClient.from("posts").select("*")
+      .eq("status","pending").order("created_at",{ascending:false});
+    if(error)throw error;
+    box.innerHTML="";
+    if(!data||data.length===0){box.textContent="অনুমোদনের অপেক্ষায় কোনো তথ্য নেই।";return;}
+    data.forEach(post=>{
+      const div=document.createElement("div");div.className="post";
+      div.innerHTML="<h3>"+safeText(post.title)+"</h3><p>"+safeText(post.content).replace(/\n/g,"<br>")+"</p><p class='small'>বিভাগ: "+safeText(post.category)+" | জেলা: "+safeText(post.district||"উল্লেখ নেই")+"</p><button class='approve' type='button'>প্রকাশ করুন</button><button class='reject danger' type='button'>বাতিল করুন</button><button class='delete secondary' type='button'>মুছে ফেলুন</button>";
+      div.querySelector(".approve").addEventListener("click",()=>moderatePost(post.id,"published"));
+      div.querySelector(".reject").addEventListener("click",()=>moderatePost(post.id,"rejected"));
+      div.querySelector(".delete").addEventListener("click",()=>deletePost(post.id));
       box.appendChild(div);
     });
-  } catch (error) {
-    console.error("Admin load error:", error);
-    box.textContent = "অ্যাডমিন তথ্য লোড হয়নি: " + (error.message || "সমস্যা হয়েছে।");
+  }catch(error){
+    console.error("Admin load error:",error);
+    box.textContent="অ্যাডমিন তথ্য লোড হয়নি: "+(error.message||"সমস্যা হয়েছে।");
   }
 }
-
-async function moderatePost(id, status) {
-  if (!currentUser || !isAdmin) return;
-  try {
-    const { error } = await supabaseClient.from("posts").update({ status }).eq("id", id);
-    if (error) throw error;
-    alert(status === "published" ? "তথ্য প্রকাশিত হয়েছে।" : "তথ্য বাতিল করা হয়েছে।");
+async function moderatePost(id,status){
+  if(!currentUser||!isAdmin)return;
+  try{
+    const {error}=await supabaseClient.from("posts").update({status}).eq("id",id);
+    if(error)throw error;
+    alert(status==="published"?"তথ্য প্রকাশিত হয়েছে।":"তথ্য বাতিল করা হয়েছে।");
     await openAdmin();
-  } catch (error) {
-    showAuthError(error, "পরিবর্তন হয়নি");
-  }
+  }catch(error){showAuthError(error,"পরিবর্তন হয়নি");}
 }
-
-async function deletePost(id) {
-  if (!currentUser || !isAdmin) return;
-  if (!confirm("আপনি কি সত্যিই এই তথ্য মুছে ফেলতে চান?")) return;
-  try {
-    const { error } = await supabaseClient.from("posts").delete().eq("id", id);
-    if (error) throw error;
-    alert("তথ্য মুছে ফেলা হয়েছে।");
-    await openAdmin();
-  } catch (error) {
-    showAuthError(error, "মুছে ফেলা যায়নি");
-  }
+async function deletePost(id){
+  if(!currentUser||!isAdmin)return;
+  if(!confirm("আপনি কি সত্যিই এই তথ্য মুছে ফেলতে চান?"))return;
+  try{
+    const {error}=await supabaseClient.from("posts").delete().eq("id",id);
+    if(error)throw error;
+    alert("তথ্য মুছে ফেলা হয়েছে।");await openAdmin();
+  }catch(error){showAuthError(error,"মুছে ফেলা যায়নি");}
 }
 
 // EMERGENCY CONTACT DIRECTORY
+let bdGeoData=[];
+const GEO_URL="https://iqbalhasandev.github.io/bangladesh-geo-json/bangladesh-geo.json";
 
-let emergencyRows = [];
-let bdGeoData = [];
-
-const GEO_URL =
-  "https://iqbalhasandev.github.io/bangladesh-geo-json/bangladesh-geo.json";
-
-function fillEmergencySelect(id, items, placeholder) {
-  const select = document.getElementById(id);
-  select.innerHTML = "";
-
-  const first = document.createElement("option");
-  first.value = "";
-  first.textContent = placeholder;
-  select.appendChild(first);
-
-  items.forEach(item => {
-    const option = document.createElement("option");
-    option.value = item.bn_name;
-    option.textContent = item.bn_name;
-    select.appendChild(option);
+function fillEmergencySelect(id,items,placeholder){
+  const select=document.getElementById(id);
+  const oldValue=select.value;
+  select.innerHTML="";
+  const first=document.createElement("option");
+  first.value="";first.textContent=placeholder;select.appendChild(first);
+  items.forEach(item=>{
+    const option=document.createElement("option");
+    option.value=item.bn_name;option.textContent=item.bn_name;select.appendChild(option);
   });
+  if(items.some(item=>item.bn_name===oldValue))select.value=oldValue;
 }
 
-// LOAD ALL BANGLADESH LOCATIONS
-async function loadBangladeshGeo() {
-  try {
-    const response = await fetch(GEO_URL);
-
-    if (!response.ok) throw new Error("Location data unavailable");
-
-    bdGeoData = await response.json();
-
-    fillEmergencySelect(
-      "emDivision",
-      bdGeoData,
-      "বিভাগ নির্বাচন করুন"
-    );
-
+async function loadBangladeshGeo(){
+  try{
+    const response=await fetch(GEO_URL);
+    if(!response.ok)throw new Error("Location data unavailable");
+    bdGeoData=await response.json();
+    fillEmergencySelect("emDivision",bdGeoData,"বিভাগ নির্বাচন করুন");
     updateEmergencyLocations();
-
-  } catch (error) {
-    console.error(error);
-    document.getElementById("emergencyResults").textContent =
-      "এলাকার তালিকা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+  }catch(error){
+    console.error("Location loading error:",error);
+    showMessage("emergencyResults","এলাকার তালিকা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
   }
 }
 
-// CASCADING LOCATION DROPDOWNS
-function updateEmergencyLocations() {
-  const divisionName = document.getElementById("emDivision").value;
-  const districtName = document.getElementById("emDistrict").value;
-  const upazilaName = document.getElementById("emUpazila").value;
-
-  const division = bdGeoData.find(
-    x => x.bn_name === divisionName
-  );
-
-  const districts = division?.districts || [];
-
-  fillEmergencySelect(
-    "emDistrict",
-    districts,
-    "জেলা নির্বাচন করুন"
-  );
-
-  const district = districts.find(
-    x => x.bn_name === districtName
-  );
-
-  const upazilas = district?.upazilas || [];
-
-  fillEmergencySelect(
-    "emUpazila",
-    upazilas,
-    "উপজেলা নির্বাচন করুন"
-  );
-
-  const upazila = upazilas.find(
-    x => x.bn_name === upazilaName
-  );
-
-  fillEmergencySelect(
-    "emUnion",
-    upazila?.unions || [],
-    "ইউনিয়ন নির্বাচন করুন"
-  );
+function updateEmergencyLocations(){
+  const divisionName=document.getElementById("emDivision").value;
+  const districtName=document.getElementById("emDistrict").value;
+  const upazilaName=document.getElementById("emUpazila").value;
+  const division=bdGeoData.find(x=>x.bn_name===divisionName);
+  const districts=division?.districts||[];
+  fillEmergencySelect("emDistrict",districts,"জেলা নির্বাচন করুন");
+  const district=districts.find(x=>x.bn_name===districtName);
+  const upazilas=district?.upazilas||[];
+  fillEmergencySelect("emUpazila",upazilas,"উপজেলা নির্বাচন করুন");
+  const upazila=upazilas.find(x=>x.bn_name===upazilaName);
+  fillEmergencySelect("emUnion",upazila?.unions||[],"ইউনিয়ন নির্বাচন করুন");
 }
 
-document.getElementById("emDivision").addEventListener("change", () => {
+document.getElementById("emDivision").addEventListener("change",()=>{
+  document.getElementById("emDistrict").value="";
+  document.getElementById("emUpazila").value="";
+  document.getElementById("emUnion").value="";
+  updateEmergencyLocations();
+});
+document.getElementById("emDistrict").addEventListener("change",()=>{
+  document.getElementById("emUpazila").value="";
+  document.getElementById("emUnion").value="";
+  updateEmergencyLocations();
+});
+document.getElementById("emUpazila").addEventListener("change",()=>{
+  document.getElementById("emUnion").value="";
   updateEmergencyLocations();
 });
 
-document.getElementById("emDistrict").addEventListener("change", () => {
-  updateEmergencyLocations();
-});
-
-document.getElementById("emUpazila").addEventListener("change", () => {
-  updateEmergencyLocations();
-});
-
-// LOAD CONTACTS FROM SUPABASE
-async function loadEmergencyDirectory() {
-  const box = document.getElementById("emergencyResults");
-
-  try {
-    const { data, error } = await supabaseClient
-      .from("emergency_contacts")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    emergencyRows = data || [];
-
-    if (emergencyRows.length === 0) {
-      box.textContent = "এখনো কোনো যোগাযোগের তথ্য জমা হয়নি।";
-    }
-
-  } catch (error) {
-    console.error(error);
-    box.textContent = "যোগাযোগের তথ্য লোড করা যায়নি।";
+async function loadEmergencyDirectory(){
+  const box=document.getElementById("emergencyResults");
+  box.textContent="যোগাযোগের তথ্য লোড হচ্ছে...";
+  try{
+    const {data,error}=await supabaseClient.from("emergency_contacts")
+      .select("*").order("created_at",{ascending:false}).limit(1000);
+    if(error)throw error;
+    box.textContent=(!data||data.length===0)
+      ?"এখনো কোনো যোগাযোগের তথ্য জমা হয়নি।"
+      :"এলাকা নির্বাচন করে যোগাযোগ খুঁজুন।";
+  }catch(error){
+    console.error("Emergency load error:",error);
+    box.textContent="যোগাযোগের তথ্য লোড করা যায়নি।";
   }
 }
 
-// OPEN EMERGENCY PAGE
-document.addEventListener("click", event => {
-  const item = event.target.closest?.(".category");
-
-  if (item && item.dataset.category === "জরুরি যোগাযোগ") {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-
-    showPage("emergencyPage");
-    loadEmergencyDirectory();
-  }
-}, true);
-
-// BACK BUTTON
-document.getElementById("emergencyBack").addEventListener("click", () => {
-  showPage("homePage");
-});
-
-// SEARCH CONTACTS
-document.getElementById("searchEmergency").addEventListener("click", async () => {
-  const division = document.getElementById("emDivision").value;
-  const district = document.getElementById("emDistrict").value;
-  const upazila = document.getElementById("emUpazila").value;
-  const unionName = document.getElementById("emUnion").value;
-
-  const box = document.getElementById("emergencyResults");
-  box.textContent = "তথ্য খোঁজা হচ্ছে...";
-
-  try {
-    let query = supabaseClient
-      .from("emergency_contacts")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (division) query = query.eq("division", division);
-    if (district) query = query.eq("district", district);
-    if (upazila) query = query.eq("upazila", upazila);
-    if (unionName) query = query.eq("union_name", unionName);
-
-    const { data, error } = await query;
-    if (error) throw error;
-
-    box.innerHTML = "";
-
-    if (!data || data.length === 0) {
-      box.textContent = "এই এলাকায় এখনো কোনো যোগাযোগের তথ্য জমা হয়নি।";
-      return;
-    }
-
-    data.forEach(contact => {
-      const card = document.createElement("div");
-      card.className = "post";
-
-      const title = document.createElement("h3");
-      title.textContent = contact.service_name;
-      card.appendChild(title);
-
-      const location = document.createElement("p");
-      location.textContent =
-        contact.division + " বিভাগ, " +
-        contact.district + ", " +
-        contact.upazila +
-        (contact.union_name ? ", " + contact.union_name : "");
+document.getElementById("searchEmergency").addEventListener("click",async()=>{
+  const division=document.getElementById("emDivision").value;
+  const district=document.getElementById("emDistrict").value;
+  const upazila=document.getElementById("emUpazila").value;
+  const unionName=document.getElementById("emUnion").value;
+  const box=document.getElementById("emergencyResults");
+  box.textContent="তথ্য খোঁজা হচ্ছে...";
+  try{
+    let query=supabaseClient.from("emergency_contacts").select("*").order("created_at",{ascending:false});
+    if(division)query=query.eq("division",division);
+    if(district)query=query.eq("district",district);
+    if(upazila)query=query.eq("upazila",upazila);
+    if(unionName)query=query.eq("union_name",unionName);
+    const {data,error}=await query;
+    if(error)throw error;
+    box.innerHTML="";
+    if(!data||data.length===0){box.textContent="এই এলাকায় এখনো কোনো যোগাযোগের তথ্য জমা হয়নি।";return;}
+    data.forEach(contact=>{
+      const card=document.createElement("div");card.className="post";
+      const title=document.createElement("h3");title.textContent=contact.service_name;card.appendChild(title);
+      const name=document.createElement("p");name.textContent="নাম: "+(contact.contact_name||"উল্লেখ নেই");card.appendChild(name);
+      const location=document.createElement("p");
+      location.textContent=contact.division+" বিভাগ, "+contact.district+", "+contact.upazila+(contact.union_name?", "+contact.union_name:"");
       card.appendChild(location);
-
-      const address = document.createElement("p");
-      address.textContent = "ঠিকানা: " + (contact.address || "উল্লেখ নেই");
-      card.appendChild(address);
-
-      const details = document.createElement("p");
-      details.textContent = contact.details || "";
-      card.appendChild(details);
-
-      const phone = document.createElement("p");
-      phone.textContent = "ফোন: " + contact.phone;
-      card.appendChild(phone);
-
-      const call = document.createElement("a");
-      call.href = "tel:" + contact.phone.replace(/[^\d+]/g, "");
-      call.textContent = "📞 সরাসরি কল করুন";
-      card.appendChild(call);
-
+      const address=document.createElement("p");address.textContent="ঠিকানা: "+(contact.address||"উল্লেখ নেই");card.appendChild(address);
+      const details=document.createElement("p");details.textContent=contact.details||"";card.appendChild(details);
+      const phone=document.createElement("p");phone.textContent="ফোন: "+contact.phone;card.appendChild(phone);
+      const call=document.createElement("a");
+      call.className="callButton";call.href="tel:"+String(contact.phone).replace(/[^\d+]/g,"");
+      call.textContent="📞 সরাসরি কল করুন";card.appendChild(call);
       box.appendChild(card);
     });
-
-  } catch (error) {
-    console.error(error);
-    box.textContent = "তথ্য খুঁজে পাওয়া যায়নি।";
+  }catch(error){
+    console.error("Emergency search error:",error);
+    box.textContent="তথ্য খুঁজে পাওয়া যায়নি: "+(error.message||"");
   }
 });
 
-// SUBMIT CONTACT
-document.getElementById("submitEmergency").addEventListener("click", async () => {
-  if (!currentUser) {
-    alert("তথ্য জমা দিতে আগে লগইন করুন।");
-    return;
+// SUBMIT EMERGENCY CONTACT
+document.getElementById("submitEmergency").addEventListener("click",async()=>{
+  if(!currentUser){alert("তথ্য জমা দিতে আগে লগইন করুন।");return;}
+  const division=document.getElementById("emDivision").value;
+  const district=document.getElementById("emDistrict").value;
+  const upazila=document.getElementById("emUpazila").value;
+  const unionName=document.getElementById("emUnion").value;
+  const service=document.getElementById("emService").value.trim();
+  const contactName=document.getElementById("emContactName").value.trim();
+  const phone=document.getElementById("emPhone").value.trim();
+  const address=document.getElementById("emAddress").value.trim();
+  const details=document.getElementById("emDetails").value.trim();
+  if(!division||!district||!upazila||!service||!phone){
+    alert("বিভাগ, জেলা, উপজেলা, সেবার নাম ও ফোন নম্বর পূরণ করুন.");return;
   }
-
-  const division = document.getElementById("emDivision").value;
-  const district = document.getElementById("emDistrict").value;
-  const upazila = document.getElementById("emUpazila").value;
-  const unionName = document.getElementById("emUnion").value;
-
-  const service = document.getElementById("emService").value.trim();
-  const contactName = document.getElementById("emContactName").value.trim();
-  const phone = document.getElementById("emPhone").value.trim();
-  const address = document.getElementById("emAddress").value.trim();
-  const details = document.getElementById("emDetails").value.trim();
-
-  if (!division || !district || !upazila || !service || !phone) {
-    alert("বিভাগ, জেলা, উপজেলা, সেবার নাম ও ফোন নম্বর পূরণ করুন।");
-    return;
-  }
-
-  if (!/^[0-9+\-()\s]{7,20}$/.test(phone)) {
-    alert("সঠিক ফোন নম্বর লিখুন।");
-    return;
-  }
-
-  const button = document.getElementById("submitEmergency");
-  button.disabled = true;
-
-  try {
-    const { error } = await supabaseClient
-      .from("emergency_contacts")
-      .insert({
-        division,
-        district,
-        upazila,
-        union_name: unionName || null,
-        service_name: service,
-        contact_name: contactName || null,
-        phone,
-        address: address || null,
-        details: details || null,
-        created_by: currentUser.id
-      });
-
-    if (error) throw error;
-
-    showMessage("emergencyMessage", "যোগাযোগের তথ্য জমা হয়েছে।");
-
-    ["emService", "emContactName", "emPhone", "emAddress", "emDetails"]
-      .forEach(id => document.getElementById(id).value = "");
-
+  if(!/^[0-9+\-()\s]{7,20}$/.test(phone)){alert("সঠিক ফোন নম্বর লিখুন।");return;}
+  const button=document.getElementById("submitEmergency");button.disabled=true;
+  try{
+    const {error}=await supabaseClient.from("emergency_contacts").insert({
+      division,district,upazila,union_name:unionName||null,service_name:service,
+      contact_name:contactName||null,phone,address:address||null,details:details||null,
+      created_by:currentUser.id
+    });
+    if(error)throw error;
+    showMessage("emergencyMessage","যোগাযোগের তথ্য জমা হয়েছে।");
+    ["emService","emContactName","emPhone","emAddress","emDetails"].forEach(id=>{
+      document.getElementById(id).value="";
+    });
     await loadEmergencyDirectory();
-
-  } catch (error) {
-    console.error(error);
-    showMessage("emergencyMessage", "তথ্য জমা হয়নি: " + error.message);
-  } finally {
-    button.disabled = false;
-  }
+  }catch(error){
+    console.error("Emergency submit error:",error);
+    showMessage("emergencyMessage","তথ্য জমা হয়নি: "+(error.message||"সমস্যা হয়েছে।"));
+  }finally{button.disabled=false;}
 });
 
 // INITIAL LOAD
 loadBangladeshGeo();
 loadEmergencyDirectory();
 
-
-let emergencyRows = [];
-
-function fillEmergencySelect(id, items, placeholder) {
-  const select = document.getElementById(id);
-  const oldValue = select.value;
-
-  select.innerHTML = "";
-
-  const first = document.createElement("option");
-  first.value = "";
-  first.textContent = placeholder;
-  select.appendChild(first);
-
-  items.forEach(item => {
-    const option = document.createElement("option");
-    option.value = item.bn_name;
-    option.textContent = item.bn_name;
-    select.appendChild(option);
-  });
-
-  if (items.some(item => item.bn_name === oldValue)) {
-    select.value = oldValue;
-  }
-}
-  const select = document.getElementById(id);
-  const oldValue = select.value;
-
-  select.innerHTML = "";
-  const first = document.createElement("option");
-  first.value = "";
-  first.textContent = placeholder;
-  select.appendChild(first);
-
-  [...new Set(values.filter(Boolean))].sort().forEach(value => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = value;
-    select.appendChild(option);
-  });
-
-  if ([...select.options].some(option => option.value === oldValue)) {
-    select.value = oldValue;
-  }
-}
-
-async function loadEmergencyDirectory() {
-  const { data, error } = await supabaseClient
-    .from("emergency_contacts")
-    .select("id,division,district,upazila,union_name,service_name,contact_name,phone,address,details")
-    .order("created_at", { ascending: false })
-    .limit(1000);
-
-  if (error) {
-    console.error(error);
-    showMessage("emergencyResults", "যোগাযোগের তথ্য লোড করা যায়নি।");
-    return;
-  }
-
-  emergencyRows = data || [];
-  updateEmergencyLocations();
-}
-
-function updateEmergencyLocations() {
-  const division = document.getElementById("emDivision").value;
-  const district = document.getElementById("emDistrict").value;
-  const upazila = document.getElementById("emUpazila").value;
-
-  const divisionRows = emergencyRows.filter(x => !division || x.division === division);
-
-  fillEmergencySelect(
-    "emDistrict",
-    divisionRows.map(x => x.district),
-    "জেলা নির্বাচন করুন"
-  );
-
-  const districtRows = divisionRows.filter(x =>
-    !district || x.district === district
-  );
-
-  fillEmergencySelect(
-    "emUpazila",
-    districtRows.map(x => x.upazila),
-    "উপজেলা নির্বাচন করুন"
-  );
-
-  const upazilaRows = districtRows.filter(x =>
-    !upazila || x.upazila === upazila
-  );
-
-  fillEmergencySelect(
-    "emUnion",
-    upazilaRows.map(x => x.union_name),
-    "ইউনিয়ন নির্বাচন করুন"
-  );
-}
-
-document.getElementById("emDivision").addEventListener("change", () => {
-  document.getElementById("emDistrict").value = "";
-  document.getElementById("emUpazila").value = "";
-  document.getElementById("emUnion").value = "";
-  updateEmergencyLocations();
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+  setTimeout(()=>{
+    renderSession(session).catch(error=>console.error("Session UI error:",error));
+  },0);
 });
 
-document.getElementById("emDistrict").addEventListener("change", () => {
-  document.getElementById("emUpazila").value = "";
-  document.getElementById("emUnion").value = "";
-  updateEmergencyLocations();
-});
-
-document.getElementById("emUpazila").addEventListener("change", () => {
-  document.getElementById("emUnion").value = "";
-  updateEmergencyLocations();
-});
-
-// EMERGENCY CATEGORY OPEN
-document.addEventListener("click", event => {
-  const item = event.target.closest?.(".category");
-
-  if (item && item.dataset.category === "জরুরি যোগাযোগ") {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-
-    showPage("emergencyPage");
-    document.getElementById("emergencyResults").textContent =
-      "যোগাযোগের তথ্য লোড হচ্ছে...";
-
-    loadEmergencyDirectory();
-  }
-}, true);
-
-// BACK BUTTON
-document.getElementById("emergencyBack").addEventListener("click", () => {
-  showPage("homePage");
-});
-
-// SEARCH CONTACTS
-document.getElementById("searchEmergency").addEventListener("click", async () => {
-  const division = document.getElementById("emDivision").value;
-  const district = document.getElementById("emDistrict").value;
-  const upazila = document.getElementById("emUpazila").value;
-  const unionName = document.getElementById("emUnion").value;
-
-  const box = document.getElementById("emergencyResults");
-  box.textContent = "তথ্য খোঁজা হচ্ছে...";
-
-  try {
-    let query = supabaseClient
-      .from("emergency_contacts")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (division) query = query.eq("division", division);
-    if (district) query = query.eq("district", district);
-    if (upazila) query = query.eq("upazila", upazila);
-    if (unionName) query = query.eq("union_name", unionName);
-
-    const { data, error } = await query;
-    if (error) throw error;
-
-    box.innerHTML = "";
-
-    if (!data || data.length === 0) {
-      box.textContent = "এই এলাকায় এখনো কোনো যোগাযোগের তথ্য জমা হয়নি।";
-      return;
-    }
-
-    data.forEach(contact => {
-      const card = document.createElement("div");
-      card.className = "post";
-
-      const title = document.createElement("h3");
-      title.textContent = contact.service_name;
-      card.appendChild(title);
-
-      const name = document.createElement("p");
-      name.textContent = "নাম: " + (contact.contact_name || "উল্লেখ নেই");
-      card.appendChild(name);
-
-      const location = document.createElement("p");
-      location.textContent =
-        contact.division + " বিভাগ, " +
-        contact.district + ", " +
-        contact.upazila +
-        (contact.union_name ? ", " + contact.union_name : "");
-      card.appendChild(location);
-
-      const address = document.createElement("p");
-      address.textContent = "ঠিকানা: " + (contact.address || "উল্লেখ নেই");
-      card.appendChild(address);
-
-      const details = document.createElement("p");
-      details.textContent = contact.details || "";
-      card.appendChild(details);
-
-      const phone = document.createElement("p");
-      phone.textContent = "ফোন: " + contact.phone;
-      card.appendChild(phone);
-
-      const call = document.createElement("a");
-      call.href = "tel:" + contact.phone.replace(/[^\d+]/g, "");
-      call.textContent = "📞 সরাসরি কল করুন";
-      call.style.cssText =
-        "display:inline-block;background:#087456;color:white;padding:10px 15px;border-radius:8px;text-decoration:none;margin-top:5px";
-      card.appendChild(call);
-
-      box.appendChild(card);
-    });
-
-  } catch (error) {
-    console.error(error);
-    box.textContent = "তথ্য খুঁজে পাওয়া যায়নি: " + error.message;
-  }
-});
-
-// SUBMIT NEW EMERGENCY CONTACT
-document.getElementById("submitEmergency").addEventListener("click", async () => {
-  if (!currentUser) {
-    alert("তথ্য জমা দিতে আগে লগইন করুন।");
-    return;
-  }
-
-  const division = document.getElementById("emDivision").value;
-  let district = document.getElementById("emDistrict").value;
-  let upazila = document.getElementById("emUpazila").value;
-  let unionName = document.getElementById("emUnion").value;
-
-  if (!division) {
-    alert("বিভাগ নির্বাচন করুন।");
-    return;
-  }
-
-  if (!district) {
-    district = (prompt("জেলার নাম লিখুন:") || "").trim();
-    if (!district) return;
-  }
-
-  if (!upazila) {
-    upazila = (prompt("উপজেলার নাম লিখুন:") || "").trim();
-    if (!upazila) return;
-  }
-
-  if (!unionName) {
-    unionName = (prompt("ইউনিয়নের নাম লিখুন (না থাকলে ফাঁকা রাখুন):") || "").trim();
-  }
-
-  const service = document.getElementById("emService").value.trim();
-  const contactName = document.getElementById("emContactName").value.trim();
-  const phone = document.getElementById("emPhone").value.trim();
-  const address = document.getElementById("emAddress").value.trim();
-  const details = document.getElementById("emDetails").value.trim();
-
-  if (!service || !phone) {
-    alert("সেবার নাম ও ফোন নম্বর অবশ্যই লিখুন।");
-    return;
-  }
-
-  if (!/^[0-9+\-()\s]{7,20}$/.test(phone)) {
-    alert("সঠিক ফোন নম্বর লিখুন।");
-    return;
-  }
-
-  const button = document.getElementById("submitEmergency");
-  button.disabled = true;
-
-  try {
-    const { error } = await supabaseClient
-      .from("emergency_contacts")
-      .insert({
-        division,
-        district,
-        upazila,
-        union_name: unionName || null,
-        service_name: service,
-        contact_name: contactName || null,
-        phone,
-        address: address || null,
-        details: details || null,
-        created_by: currentUser.id
-      });
-
-    if (error) throw error;
-
-    showMessage("emergencyMessage", "যোগাযোগের তথ্য জমা হয়েছে।");
-
-    ["emService", "emContactName", "emPhone", "emAddress", "emDetails"]
-      .forEach(id => document.getElementById(id).value = "");
-
-    await loadEmergencyDirectory();
-
-  } catch (error) {
-    console.error(error);
-    showMessage("emergencyMessage", "তথ্য জমা হয়নি: " + error.message);
-  } finally {
-    button.disabled = false;
-  }
-});
-
-// LOAD DIRECTORY WHEN APP STARTS
-loadEmergencyDirectory();
-// Auth listener: use the session supplied by Supabase.
-// setTimeout keeps Supabase calls outside the auth callback.
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  setTimeout(() => {
-    renderSession(session).catch(error => console.error("Session UI error:", error));
-  }, 0);
-});
-
-// INITIAL SESSION CHECK
-(async () => {
+(async()=>{
   checkAuthUrlError();
-  try {
-    const { data, error } = await supabaseClient.auth.getSession();
-    if (error) throw error;
+  try{
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error)throw error;
     await renderSession(data.session);
-  } catch (error) {
-    console.error("Initial session check failed:", error);
-    document.getElementById("authStatus").textContent =
-      "লগইন অবস্থা যাচাই করা যায়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।";
+  }catch(error){
+    console.error("Initial session check failed:",error);
+    document.getElementById("authStatus").textContent="লগইন অবস্থা যাচাই করা যায়নি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।";
   }
 })();
 </script>
