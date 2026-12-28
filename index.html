@@ -76,7 +76,12 @@ button:disabled{opacity:.5}
 .category span{display:block;font-size:25px;margin-bottom:7px}
 .hidden{display:none!important}
 .small{font-size:13px;color:#64766d}
-.message{padding:10px;border-radius:8px;margin:8px 0;background:#e8f5ed}
+.message{
+ padding:10px;
+ border-radius:8px;
+ margin:8px 0;
+ background:#e8f5ed;
+}
 .post{
  border:1px solid #e1e9e4;
  padding:12px;
@@ -86,7 +91,12 @@ button:disabled{opacity:.5}
 }
 .post h3{margin:5px 0}
 .status{font-size:12px;color:#8a6200}
-footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
+footer{
+ text-align:center;
+ padding:20px;
+ color:#64766d;
+ font-size:13px;
+}
 </style>
 </head>
 
@@ -137,23 +147,34 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
 
  <div class="card">
   <h2>সদস্য অ্যাকাউন্ট</h2>
-  <div id="authStatus" class="message">আপনি এখনো লগইন করেননি।</div>
+  <div id="authStatus" class="message">
+   আপনি এখনো লগইন করেননি।
+  </div>
 
   <div id="authForms">
+
    <h3>নতুন অ্যাকাউন্ট তৈরি</h3>
    <input id="regEmail" type="email" placeholder="আপনার ইমেইল">
    <input id="regPassword" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+
    <button id="registerBtn">নিবন্ধন করুন</button>
+
+   <button id="resendConfirmBtn" class="secondary" style="width:100%">
+    কনফার্মেশন ইমেইল আবার পাঠান
+   </button>
 
    <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
 
    <h3>লগইন</h3>
    <input id="loginEmail" type="email" placeholder="আপনার ইমেইল">
    <input id="loginPassword" type="password" placeholder="পাসওয়ার্ড">
+
    <button id="loginBtn">লগইন করুন</button>
+
    <button id="googleLoginBtn" style="width:100%;background:#4285F4;">
-  Google দিয়ে লগইন করুন
-</button>
+    Google দিয়ে লগইন করুন
+   </button>
+
   </div>
 
   <div id="loggedInBox" class="hidden">
@@ -166,6 +187,7 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
 
 <!-- CATEGORY PAGE -->
 <section id="categoryPage" class="hidden">
+
  <div class="card">
   <button class="secondary" id="backHome">← হোমে ফিরে যান</button>
   <h2 id="categoryTitle"></h2>
@@ -175,12 +197,16 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
 
  <div class="card" id="submitCard">
   <h2>নতুন তথ্য জমা দিন</h2>
-  <p class="small">তথ্য জমা দিতে আগে লগইন করুন। আপনার তথ্য প্রশাসকের অনুমোদনের পর প্রকাশিত হবে।</p>
+  <p class="small">
+   তথ্য জমা দিতে আগে লগইন করুন।
+   আপনার তথ্য প্রশাসকের অনুমোদনের পর প্রকাশিত হবে।
+  </p>
   <input id="postTitle" placeholder="তথ্যের শিরোনাম">
   <textarea id="postContent" placeholder="বিস্তারিত তথ্য লিখুন"></textarea>
   <button id="submitPostBtn">তথ্য জমা দিন</button>
   <div id="postMessage"></div>
  </div>
+
 </section>
 
 <!-- ADMIN -->
@@ -201,9 +227,12 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
 </footer>
 
 <script>
+
 // SUPABASE CONNECTION
 const SUPABASE_URL = "https://hfvejoefikcpxfwtvixc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_P03pAcJGQlMgSCb1vz_twg_J2cX8peP";
+
+const SITE_URL = "https://siddikcreator4-2027.github.io/amar-rangpur/";
 
 const supabaseClient = window.supabase.createClient(
  SUPABASE_URL,
@@ -216,7 +245,7 @@ let selectedCategory = "";
 
 // HTML নিরাপদে দেখানোর জন্য
 function safeText(value){
- return String(value ?? "").replace(/[&<>"']/g, function(c){
+ return String(value ?? "").replace(/[&<>"']/g,function(c){
   return {
    "&":"&amp;",
    "<":"&lt;",
@@ -227,7 +256,7 @@ function safeText(value){
  });
 }
 
-function showMessage(id, message){
+function showMessage(id,message){
  document.getElementById(id).textContent = message;
 }
 
@@ -240,7 +269,14 @@ function showPage(page){
 
 // AUTH STATUS
 async function updateAuth(){
- const {data:{session}} = await supabaseClient.auth.getSession();
+
+ const {data:{session},error:sessionError} =
+  await supabaseClient.auth.getSession();
+
+ if(sessionError){
+  console.error(sessionError);
+ }
+
  currentUser = session ? session.user : null;
  isAdmin = false;
 
@@ -253,6 +289,7 @@ async function updateAuth(){
  document.getElementById("loggedInBox").classList.toggle("hidden",!currentUser);
 
  if(currentUser){
+
   document.getElementById("userEmail").textContent =
    "লগইন করা হয়েছে: " + currentUser.email;
 
@@ -262,6 +299,7 @@ async function updateAuth(){
 
   if(isAdmin){
    let old = document.getElementById("adminOpenBtn");
+
    if(!old){
     const btn = document.createElement("button");
     btn.id = "adminOpenBtn";
@@ -269,14 +307,17 @@ async function updateAuth(){
     btn.onclick = openAdmin;
     document.getElementById("loggedInBox").appendChild(btn);
    }
+
   }else{
    const old = document.getElementById("adminOpenBtn");
    if(old) old.remove();
   }
 
  }else{
+
   document.getElementById("authStatus").textContent =
    "আপনি এখনো লগইন করেননি।";
+
   const old = document.getElementById("adminOpenBtn");
   if(old) old.remove();
  }
@@ -284,6 +325,7 @@ async function updateAuth(){
 
 // REGISTER
 document.getElementById("registerBtn").addEventListener("click",async()=>{
+
  const email = document.getElementById("regEmail").value.trim();
  const password = document.getElementById("regPassword").value;
 
@@ -294,7 +336,10 @@ document.getElementById("registerBtn").addEventListener("click",async()=>{
 
  const {data,error} = await supabaseClient.auth.signUp({
   email:email,
-  password:password
+  password:password,
+  options:{
+   emailRedirectTo:SITE_URL
+  }
  });
 
  if(error){
@@ -305,12 +350,39 @@ document.getElementById("registerBtn").addEventListener("click",async()=>{
  alert(
   data.session
   ? "নিবন্ধন সফল হয়েছে।"
-  : "নিবন্ধন সফল হয়েছে। ইমেইলে নিশ্চিতকরণ লিংক পাঠানো হয়ে থাকলে সেটি যাচাই করুন।"
+  : "নিবন্ধনের অনুরোধ সফল হয়েছে। ইমেইল ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।"
  );
+});
+
+// RESEND CONFIRMATION EMAIL
+document.getElementById("resendConfirmBtn").addEventListener("click",async()=>{
+
+ const email = document.getElementById("regEmail").value.trim();
+
+ if(!email){
+  alert("আপনার নিবন্ধিত ইমেইল লিখুন।");
+  return;
+ }
+
+ const {error} = await supabaseClient.auth.resend({
+  type:"signup",
+  email:email,
+  options:{
+   emailRedirectTo:SITE_URL
+  }
+ });
+
+ if(error){
+  alert("ইমেইল পাঠানো যায়নি: " + error.message);
+  return;
+ }
+
+ alert("কনফার্মেশন ইমেইল পাঠানোর অনুরোধ সফল হয়েছে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।");
 });
 
 // LOGIN
 document.getElementById("loginBtn").addEventListener("click",async()=>{
+
  const email = document.getElementById("loginEmail").value.trim();
  const password = document.getElementById("loginPassword").value;
 
@@ -332,43 +404,55 @@ document.getElementById("loginBtn").addEventListener("click",async()=>{
  await updateAuth();
  alert("লগইন সফল হয়েছে।");
 });
- // GOOGLE LOGIN
-document.getElementById("googleLoginBtn").addEventListener("click", async () => {
- const { error } = await supabaseClient.auth.signInWithOAuth({
-  provider: "google",
-  options: {
-   redirectTo: window.location.origin
+
+// GOOGLE LOGIN
+document.getElementById("googleLoginBtn").addEventListener("click",async()=>{
+
+ const {error} = await supabaseClient.auth.signInWithOAuth({
+  provider:"google",
+  options:{
+   redirectTo:SITE_URL
   }
  });
 
- if (error) {
+ if(error){
   alert("Google লগইন হয়নি: " + error.message);
  }
 });
 
 // LOGOUT
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
+
  const {error} = await supabaseClient.auth.signOut();
+
  if(error){
   alert(error.message);
   return;
  }
+
  currentUser = null;
  isAdmin = false;
+
  await updateAuth();
  showPage("homePage");
+
  alert("লগআউট হয়েছে।");
 });
 
 // OPEN CATEGORY
 document.querySelectorAll(".category").forEach(item=>{
+
  item.addEventListener("click",async()=>{
+
   selectedCategory = item.dataset.category;
+
   document.getElementById("categoryTitle").textContent = selectedCategory;
   document.getElementById("postMessage").textContent = "";
   document.getElementById("postTitle").value = "";
   document.getElementById("postContent").value = "";
+
   showPage("categoryPage");
+
   await loadCategoryPosts();
  });
 });
@@ -383,6 +467,7 @@ document.getElementById("adminBack").onclick=()=>{
 
 // LOAD CATEGORY POSTS
 async function loadCategoryPosts(){
+
  const box = document.getElementById("categoryPosts");
  box.textContent = "তথ্য লোড হচ্ছে...";
 
@@ -390,15 +475,20 @@ async function loadCategoryPosts(){
   .from("posts")
   .select("*")
   .eq("category",selectedCategory)
+  .eq("status","published")
   .order("created_at",{ascending:false});
 
  const district = document.getElementById("districtSelect").value;
- if(district) query = query.eq("district",district);
+
+ if(district){
+  query = query.eq("district",district);
+ }
 
  const {data,error} = await query;
 
  if(error){
   box.textContent = "তথ্য লোড করা যায়নি।";
+  console.error(error);
   return;
  }
 
@@ -410,20 +500,14 @@ async function loadCategoryPosts(){
  }
 
  data.forEach(post=>{
+
   const div = document.createElement("div");
   div.className = "post";
-
-  let statusText = post.status === "pending"
-   ? "অনুমোদনের অপেক্ষায়"
-   : post.status === "rejected"
-   ? "প্রত্যাখ্যাত"
-   : "প্রকাশিত";
 
   div.innerHTML =
    "<h3>"+safeText(post.title)+"</h3>"+
    "<p>"+safeText(post.content)+"</p>"+
-   "<p class='small'>জেলা: "+safeText(post.district || "উল্লেখ নেই")+"</p>"+
-   "<p class='status'>"+statusText+"</p>";
+   "<p class='small'>জেলা: "+safeText(post.district || "উল্লেখ নেই")+"</p>";
 
   box.appendChild(div);
  });
@@ -431,6 +515,7 @@ async function loadCategoryPosts(){
 
 // SUBMIT POST
 document.getElementById("submitPostBtn").addEventListener("click",async()=>{
+
  if(!currentUser){
   alert("তথ্য জমা দিতে আগে লগইন করুন।");
   return;
@@ -460,18 +545,21 @@ document.getElementById("submitPostBtn").addEventListener("click",async()=>{
  }
 
  showMessage("postMessage","তথ্য জমা হয়েছে। অ্যাডমিন অনুমোদনের পর প্রকাশিত হবে।");
+
  document.getElementById("postTitle").value = "";
  document.getElementById("postContent").value = "";
 });
 
 // ADMIN PANEL
 async function openAdmin(){
+
  if(!currentUser || !isAdmin){
   alert("অ্যাডমিন অনুমতি নেই।");
   return;
  }
 
  showPage("adminPage");
+
  const box = document.getElementById("adminPosts");
  box.textContent = "তথ্য লোড হচ্ছে...";
 
@@ -482,7 +570,7 @@ async function openAdmin(){
   .order("created_at",{ascending:false});
 
  if(error){
-  box.textContent = "তথ্য লোড হয়নি: "+error.message;
+  box.textContent = "তথ্য লোড হয়নি: " + error.message;
   return;
  }
 
@@ -494,6 +582,7 @@ async function openAdmin(){
  }
 
  data.forEach(post=>{
+
   const div = document.createElement("div");
   div.className = "post";
 
@@ -506,9 +595,17 @@ async function openAdmin(){
    "<button class='reject danger'>বাতিল করুন</button>"+
    "<button class='delete secondary'>মুছে ফেলুন</button>";
 
-  div.querySelector(".approve").onclick=()=>moderatePost(post.id,"published");
-  div.querySelector(".reject").onclick=()=>moderatePost(post.id,"rejected");
-  div.querySelector(".delete").onclick=()=>deletePost(post.id);
+  div.querySelector(".approve").onclick=()=>{
+   moderatePost(post.id,"published");
+  };
+
+  div.querySelector(".reject").onclick=()=>{
+   moderatePost(post.id,"rejected");
+  };
+
+  div.querySelector(".delete").onclick=()=>{
+   deletePost(post.id);
+  };
 
   box.appendChild(div);
  });
@@ -516,6 +613,7 @@ async function openAdmin(){
 
 // ADMIN MODERATION
 async function moderatePost(id,status){
+
  if(!isAdmin) return;
 
  const {error} = await supabaseClient
@@ -524,17 +622,20 @@ async function moderatePost(id,status){
   .eq("id",id);
 
  if(error){
-  alert("পরিবর্তন হয়নি: "+error.message);
+  alert("পরিবর্তন হয়নি: " + error.message);
   return;
  }
 
  alert(status==="published" ? "তথ্য প্রকাশিত হয়েছে।" : "তথ্য বাতিল করা হয়েছে।");
+
  await openAdmin();
 }
 
 // ADMIN DELETE
 async function deletePost(id){
+
  if(!isAdmin) return;
+
  if(!confirm("আপনি কি সত্যিই এই তথ্য মুছে ফেলতে চান?")) return;
 
  const {error} = await supabaseClient
@@ -543,11 +644,12 @@ async function deletePost(id){
   .eq("id",id);
 
  if(error){
-  alert("মুছে ফেলা যায়নি: "+error.message);
+  alert("মুছে ফেলা যায়নি: " + error.message);
   return;
  }
 
  alert("তথ্য মুছে ফেলা হয়েছে।");
+
  await openAdmin();
 }
 
@@ -562,6 +664,7 @@ supabaseClient.auth.onAuthStateChange(()=>{
 (async()=>{
  await updateAuth();
 })();
+
 </script>
 
 </body>
