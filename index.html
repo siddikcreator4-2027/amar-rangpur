@@ -234,7 +234,7 @@ function showMessage(id, message) {
 }
 
 function showPage(pageId) {
-  ["homePage", "categoryPage", "adminPage"].forEach(id =>
+  ["homePage", "categoryPage", "adminPage", "emergencyPage"].forEach(id =>
     document.getElementById(id).classList.toggle("hidden", id !== pageId)
   );
 }
@@ -597,7 +597,286 @@ async function deletePost(id) {
     showAuthError(error, "মুছে ফেলা যায়নি");
   }
 }
+// EMERGENCY CONTACT DIRECTORY
 
+let emergencyRows = [];
+
+function fillEmergencySelect(id, values, placeholder) {
+  const select = document.getElementById(id);
+  const oldValue = select.value;
+
+  select.innerHTML = "";
+  const first = document.createElement("option");
+  first.value = "";
+  first.textContent = placeholder;
+  select.appendChild(first);
+
+  [...new Set(values.filter(Boolean))].sort().forEach(value => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    select.appendChild(option);
+  });
+
+  if ([...select.options].some(option => option.value === oldValue)) {
+    select.value = oldValue;
+  }
+}
+
+async function loadEmergencyDirectory() {
+  const { data, error } = await supabaseClient
+    .from("emergency_contacts")
+    .select("id,division,district,upazila,union_name,service_name,contact_name,phone,address,details")
+    .order("created_at", { ascending: false })
+    .limit(1000);
+
+  if (error) {
+    console.error(error);
+    showMessage("emergencyResults", "যোগাযোগের তথ্য লোড করা যায়নি।");
+    return;
+  }
+
+  emergencyRows = data || [];
+  updateEmergencyLocations();
+}
+
+function updateEmergencyLocations() {
+  const division = document.getElementById("emDivision").value;
+  const district = document.getElementById("emDistrict").value;
+  const upazila = document.getElementById("emUpazila").value;
+
+  const divisionRows = emergencyRows.filter(x => !division || x.division === division);
+
+  fillEmergencySelect(
+    "emDistrict",
+    divisionRows.map(x => x.district),
+    "জেলা নির্বাচন করুন"
+  );
+
+  const districtRows = divisionRows.filter(x =>
+    !district || x.district === district
+  );
+
+  fillEmergencySelect(
+    "emUpazila",
+    districtRows.map(x => x.upazila),
+    "উপজেলা নির্বাচন করুন"
+  );
+
+  const upazilaRows = districtRows.filter(x =>
+    !upazila || x.upazila === upazila
+  );
+
+  fillEmergencySelect(
+    "emUnion",
+    upazilaRows.map(x => x.union_name),
+    "ইউনিয়ন নির্বাচন করুন"
+  );
+}
+
+document.getElementById("emDivision").addEventListener("change", () => {
+  document.getElementById("emDistrict").value = "";
+  document.getElementById("emUpazila").value = "";
+  document.getElementById("emUnion").value = "";
+  updateEmergencyLocations();
+});
+
+document.getElementById("emDistrict").addEventListener("change", () => {
+  document.getElementById("emUpazila").value = "";
+  document.getElementById("emUnion").value = "";
+  updateEmergencyLocations();
+});
+
+document.getElementById("emUpazila").addEventListener("change", () => {
+  document.getElementById("emUnion").value = "";
+  updateEmergencyLocations();
+});
+
+// EMERGENCY CATEGORY OPEN
+document.addEventListener("click", event => {
+  const item = event.target.closest?.(".category");
+
+  if (item && item.dataset.category === "জরুরি যোগাযোগ") {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    showPage("emergencyPage");
+    document.getElementById("emergencyResults").textContent =
+      "যোগাযোগের তথ্য লোড হচ্ছে...";
+
+    loadEmergencyDirectory();
+  }
+}, true);
+
+// BACK BUTTON
+document.getElementById("emergencyBack").addEventListener("click", () => {
+  showPage("homePage");
+});
+
+// SEARCH CONTACTS
+document.getElementById("searchEmergency").addEventListener("click", async () => {
+  const division = document.getElementById("emDivision").value;
+  const district = document.getElementById("emDistrict").value;
+  const upazila = document.getElementById("emUpazila").value;
+  const unionName = document.getElementById("emUnion").value;
+
+  const box = document.getElementById("emergencyResults");
+  box.textContent = "তথ্য খোঁজা হচ্ছে...";
+
+  try {
+    let query = supabaseClient
+      .from("emergency_contacts")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (division) query = query.eq("division", division);
+    if (district) query = query.eq("district", district);
+    if (upazila) query = query.eq("upazila", upazila);
+    if (unionName) query = query.eq("union_name", unionName);
+
+    const { data, error } = await query;
+    if (error) throw error;
+
+    box.innerHTML = "";
+
+    if (!data || data.length === 0) {
+      box.textContent = "এই এলাকায় এখনো কোনো যোগাযোগের তথ্য জমা হয়নি।";
+      return;
+    }
+
+    data.forEach(contact => {
+      const card = document.createElement("div");
+      card.className = "post";
+
+      const title = document.createElement("h3");
+      title.textContent = contact.service_name;
+      card.appendChild(title);
+
+      const name = document.createElement("p");
+      name.textContent = "নাম: " + (contact.contact_name || "উল্লেখ নেই");
+      card.appendChild(name);
+
+      const location = document.createElement("p");
+      location.textContent =
+        contact.division + " বিভাগ, " +
+        contact.district + ", " +
+        contact.upazila +
+        (contact.union_name ? ", " + contact.union_name : "");
+      card.appendChild(location);
+
+      const address = document.createElement("p");
+      address.textContent = "ঠিকানা: " + (contact.address || "উল্লেখ নেই");
+      card.appendChild(address);
+
+      const details = document.createElement("p");
+      details.textContent = contact.details || "";
+      card.appendChild(details);
+
+      const phone = document.createElement("p");
+      phone.textContent = "ফোন: " + contact.phone;
+      card.appendChild(phone);
+
+      const call = document.createElement("a");
+      call.href = "tel:" + contact.phone.replace(/[^\d+]/g, "");
+      call.textContent = "📞 সরাসরি কল করুন";
+      call.style.cssText =
+        "display:inline-block;background:#087456;color:white;padding:10px 15px;border-radius:8px;text-decoration:none;margin-top:5px";
+      card.appendChild(call);
+
+      box.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error(error);
+    box.textContent = "তথ্য খুঁজে পাওয়া যায়নি: " + error.message;
+  }
+});
+
+// SUBMIT NEW EMERGENCY CONTACT
+document.getElementById("submitEmergency").addEventListener("click", async () => {
+  if (!currentUser) {
+    alert("তথ্য জমা দিতে আগে লগইন করুন।");
+    return;
+  }
+
+  const division = document.getElementById("emDivision").value;
+  let district = document.getElementById("emDistrict").value;
+  let upazila = document.getElementById("emUpazila").value;
+  let unionName = document.getElementById("emUnion").value;
+
+  if (!division) {
+    alert("বিভাগ নির্বাচন করুন।");
+    return;
+  }
+
+  if (!district) {
+    district = (prompt("জেলার নাম লিখুন:") || "").trim();
+    if (!district) return;
+  }
+
+  if (!upazila) {
+    upazila = (prompt("উপজেলার নাম লিখুন:") || "").trim();
+    if (!upazila) return;
+  }
+
+  if (!unionName) {
+    unionName = (prompt("ইউনিয়নের নাম লিখুন (না থাকলে ফাঁকা রাখুন):") || "").trim();
+  }
+
+  const service = document.getElementById("emService").value.trim();
+  const contactName = document.getElementById("emContactName").value.trim();
+  const phone = document.getElementById("emPhone").value.trim();
+  const address = document.getElementById("emAddress").value.trim();
+  const details = document.getElementById("emDetails").value.trim();
+
+  if (!service || !phone) {
+    alert("সেবার নাম ও ফোন নম্বর অবশ্যই লিখুন।");
+    return;
+  }
+
+  if (!/^[0-9+\-()\s]{7,20}$/.test(phone)) {
+    alert("সঠিক ফোন নম্বর লিখুন।");
+    return;
+  }
+
+  const button = document.getElementById("submitEmergency");
+  button.disabled = true;
+
+  try {
+    const { error } = await supabaseClient
+      .from("emergency_contacts")
+      .insert({
+        division,
+        district,
+        upazila,
+        union_name: unionName || null,
+        service_name: service,
+        contact_name: contactName || null,
+        phone,
+        address: address || null,
+        details: details || null,
+        created_by: currentUser.id
+      });
+
+    if (error) throw error;
+
+    showMessage("emergencyMessage", "যোগাযোগের তথ্য জমা হয়েছে।");
+
+    ["emService", "emContactName", "emPhone", "emAddress", "emDetails"]
+      .forEach(id => document.getElementById(id).value = "");
+
+    await loadEmergencyDirectory();
+
+  } catch (error) {
+    console.error(error);
+    showMessage("emergencyMessage", "তথ্য জমা হয়নি: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// LOAD DIRECTORY WHEN APP STARTS
+loadEmergencyDirectory();
 // Auth listener: use the session supplied by Supabase.
 // setTimeout keeps Supabase calls outside the auth callback.
 supabaseClient.auth.onAuthStateChange((event, session) => {
