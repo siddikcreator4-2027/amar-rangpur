@@ -597,11 +597,317 @@ async function deletePost(id) {
     showAuthError(error, "মুছে ফেলা যায়নি");
   }
 }
+
 // EMERGENCY CONTACT DIRECTORY
 
 let emergencyRows = [];
+let bdGeoData = [];
 
-function fillEmergencySelect(id, values, placeholder) {
+const GEO_URL =
+  "https://iqbalhasandev.github.io/bangladesh-geo-json/bangladesh-geo.json";
+
+function fillEmergencySelect(id, items, placeholder) {
+  const select = document.getElementById(id);
+  select.innerHTML = "";
+
+  const first = document.createElement("option");
+  first.value = "";
+  first.textContent = placeholder;
+  select.appendChild(first);
+
+  items.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.bn_name;
+    option.textContent = item.bn_name;
+    select.appendChild(option);
+  });
+}
+
+// LOAD ALL BANGLADESH LOCATIONS
+async function loadBangladeshGeo() {
+  try {
+    const response = await fetch(GEO_URL);
+
+    if (!response.ok) throw new Error("Location data unavailable");
+
+    bdGeoData = await response.json();
+
+    fillEmergencySelect(
+      "emDivision",
+      bdGeoData,
+      "বিভাগ নির্বাচন করুন"
+    );
+
+    updateEmergencyLocations();
+
+  } catch (error) {
+    console.error(error);
+    document.getElementById("emergencyResults").textContent =
+      "এলাকার তালিকা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+  }
+}
+
+// CASCADING LOCATION DROPDOWNS
+function updateEmergencyLocations() {
+  const divisionName = document.getElementById("emDivision").value;
+  const districtName = document.getElementById("emDistrict").value;
+  const upazilaName = document.getElementById("emUpazila").value;
+
+  const division = bdGeoData.find(
+    x => x.bn_name === divisionName
+  );
+
+  const districts = division?.districts || [];
+
+  fillEmergencySelect(
+    "emDistrict",
+    districts,
+    "জেলা নির্বাচন করুন"
+  );
+
+  const district = districts.find(
+    x => x.bn_name === districtName
+  );
+
+  const upazilas = district?.upazilas || [];
+
+  fillEmergencySelect(
+    "emUpazila",
+    upazilas,
+    "উপজেলা নির্বাচন করুন"
+  );
+
+  const upazila = upazilas.find(
+    x => x.bn_name === upazilaName
+  );
+
+  fillEmergencySelect(
+    "emUnion",
+    upazila?.unions || [],
+    "ইউনিয়ন নির্বাচন করুন"
+  );
+}
+
+document.getElementById("emDivision").addEventListener("change", () => {
+  updateEmergencyLocations();
+});
+
+document.getElementById("emDistrict").addEventListener("change", () => {
+  updateEmergencyLocations();
+});
+
+document.getElementById("emUpazila").addEventListener("change", () => {
+  updateEmergencyLocations();
+});
+
+// LOAD CONTACTS FROM SUPABASE
+async function loadEmergencyDirectory() {
+  const box = document.getElementById("emergencyResults");
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("emergency_contacts")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    emergencyRows = data || [];
+
+    if (emergencyRows.length === 0) {
+      box.textContent = "এখনো কোনো যোগাযোগের তথ্য জমা হয়নি।";
+    }
+
+  } catch (error) {
+    console.error(error);
+    box.textContent = "যোগাযোগের তথ্য লোড করা যায়নি।";
+  }
+}
+
+// OPEN EMERGENCY PAGE
+document.addEventListener("click", event => {
+  const item = event.target.closest?.(".category");
+
+  if (item && item.dataset.category === "জরুরি যোগাযোগ") {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    showPage("emergencyPage");
+    loadEmergencyDirectory();
+  }
+}, true);
+
+// BACK BUTTON
+document.getElementById("emergencyBack").addEventListener("click", () => {
+  showPage("homePage");
+});
+
+// SEARCH CONTACTS
+document.getElementById("searchEmergency").addEventListener("click", async () => {
+  const division = document.getElementById("emDivision").value;
+  const district = document.getElementById("emDistrict").value;
+  const upazila = document.getElementById("emUpazila").value;
+  const unionName = document.getElementById("emUnion").value;
+
+  const box = document.getElementById("emergencyResults");
+  box.textContent = "তথ্য খোঁজা হচ্ছে...";
+
+  try {
+    let query = supabaseClient
+      .from("emergency_contacts")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (division) query = query.eq("division", division);
+    if (district) query = query.eq("district", district);
+    if (upazila) query = query.eq("upazila", upazila);
+    if (unionName) query = query.eq("union_name", unionName);
+
+    const { data, error } = await query;
+    if (error) throw error;
+
+    box.innerHTML = "";
+
+    if (!data || data.length === 0) {
+      box.textContent = "এই এলাকায় এখনো কোনো যোগাযোগের তথ্য জমা হয়নি।";
+      return;
+    }
+
+    data.forEach(contact => {
+      const card = document.createElement("div");
+      card.className = "post";
+
+      const title = document.createElement("h3");
+      title.textContent = contact.service_name;
+      card.appendChild(title);
+
+      const location = document.createElement("p");
+      location.textContent =
+        contact.division + " বিভাগ, " +
+        contact.district + ", " +
+        contact.upazila +
+        (contact.union_name ? ", " + contact.union_name : "");
+      card.appendChild(location);
+
+      const address = document.createElement("p");
+      address.textContent = "ঠিকানা: " + (contact.address || "উল্লেখ নেই");
+      card.appendChild(address);
+
+      const details = document.createElement("p");
+      details.textContent = contact.details || "";
+      card.appendChild(details);
+
+      const phone = document.createElement("p");
+      phone.textContent = "ফোন: " + contact.phone;
+      card.appendChild(phone);
+
+      const call = document.createElement("a");
+      call.href = "tel:" + contact.phone.replace(/[^\d+]/g, "");
+      call.textContent = "📞 সরাসরি কল করুন";
+      card.appendChild(call);
+
+      box.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error(error);
+    box.textContent = "তথ্য খুঁজে পাওয়া যায়নি।";
+  }
+});
+
+// SUBMIT CONTACT
+document.getElementById("submitEmergency").addEventListener("click", async () => {
+  if (!currentUser) {
+    alert("তথ্য জমা দিতে আগে লগইন করুন।");
+    return;
+  }
+
+  const division = document.getElementById("emDivision").value;
+  const district = document.getElementById("emDistrict").value;
+  const upazila = document.getElementById("emUpazila").value;
+  const unionName = document.getElementById("emUnion").value;
+
+  const service = document.getElementById("emService").value.trim();
+  const contactName = document.getElementById("emContactName").value.trim();
+  const phone = document.getElementById("emPhone").value.trim();
+  const address = document.getElementById("emAddress").value.trim();
+  const details = document.getElementById("emDetails").value.trim();
+
+  if (!division || !district || !upazila || !service || !phone) {
+    alert("বিভাগ, জেলা, উপজেলা, সেবার নাম ও ফোন নম্বর পূরণ করুন।");
+    return;
+  }
+
+  if (!/^[0-9+\-()\s]{7,20}$/.test(phone)) {
+    alert("সঠিক ফোন নম্বর লিখুন।");
+    return;
+  }
+
+  const button = document.getElementById("submitEmergency");
+  button.disabled = true;
+
+  try {
+    const { error } = await supabaseClient
+      .from("emergency_contacts")
+      .insert({
+        division,
+        district,
+        upazila,
+        union_name: unionName || null,
+        service_name: service,
+        contact_name: contactName || null,
+        phone,
+        address: address || null,
+        details: details || null,
+        created_by: currentUser.id
+      });
+
+    if (error) throw error;
+
+    showMessage("emergencyMessage", "যোগাযোগের তথ্য জমা হয়েছে।");
+
+    ["emService", "emContactName", "emPhone", "emAddress", "emDetails"]
+      .forEach(id => document.getElementById(id).value = "");
+
+    await loadEmergencyDirectory();
+
+  } catch (error) {
+    console.error(error);
+    showMessage("emergencyMessage", "তথ্য জমা হয়নি: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// INITIAL LOAD
+loadBangladeshGeo();
+loadEmergencyDirectory();
+
+
+let emergencyRows = [];
+
+function fillEmergencySelect(id, items, placeholder) {
+  const select = document.getElementById(id);
+  const oldValue = select.value;
+
+  select.innerHTML = "";
+
+  const first = document.createElement("option");
+  first.value = "";
+  first.textContent = placeholder;
+  select.appendChild(first);
+
+  items.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.bn_name;
+    option.textContent = item.bn_name;
+    select.appendChild(option);
+  });
+
+  if (items.some(item => item.bn_name === oldValue)) {
+    select.value = oldValue;
+  }
+}
   const select = document.getElementById(id);
   const oldValue = select.value;
 
