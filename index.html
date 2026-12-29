@@ -39,7 +39,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .post{border:1px solid #e1e9e4;padding:12px;border-radius:9px;margin:10px 0;background:#fff}
 .post h3{margin:5px 0}
 footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
-.callButton{display:inline-block;background:#087456;color:white;padding:10px 15px;border-radius:8px;text-decoration:none;margin-top:5px}
+.education-form{border:1px solid #dce9e1;border-radius:10px;padding:12px;margin-top:12px;background:#f8fcf9}.education-actions{display:flex;gap:6px;flex-wrap:wrap}.education-actions button{margin:3px 0}.callButton{display:inline-block;background:#087456;color:white;padding:10px 15px;border-radius:8px;text-decoration:none;margin-top:5px}
 @media(max-width:420px){.grid{gap:8px}.category{font-size:13px;padding:14px 5px}}
 </style>
 </head>
@@ -148,9 +148,25 @@ footer{text-align:center;padding:20px;color:#64766d;font-size:13px}
  <div class="card" id="submitCard">
   <h2>নতুন তথ্য জমা দিন</h2>
   <p class="small">লগইন করে তথ্য জমা দিন। তথ্য জমা হলেই সারা বাংলাদেশের ব্যবহারকারীরা দেখতে পারবেন। সঠিক ও যাচাইযোগ্য তথ্য প্রকাশ করুন। অন্যের ব্যক্তিগত তথ্য অনুমতি ছাড়া দেবেন না।</p>
-  <input id="postTitle" maxlength="180" placeholder="তথ্যের শিরোনাম">
-  <textarea id="postContent" maxlength="10000" placeholder="বিস্তারিত তথ্য লিখুন"></textarea>
-  <button id="submitPostBtn" type="button">তথ্য জমা দিন</button>
+  <div id="generalPostForm">
+   <input id="postTitle" maxlength="180" placeholder="তথ্যের শিরোনাম">
+   <textarea id="postContent" maxlength="10000" placeholder="বিস্তারিত তথ্য লিখুন"></textarea>
+   <button id="submitPostBtn" type="button">তথ্য জমা দিন</button>
+  </div>
+  <div id="educationForm" class="education-form hidden">
+   <h3>🎓 শিক্ষা-সংক্রান্ত তথ্য যোগ করুন</h3>
+   <p class="small">প্রতিষ্ঠান, ভর্তি, বৃত্তি, পরীক্ষা, ফলাফলসহ শিক্ষা-সংক্রান্ত তথ্য জমা দিন।</p>
+   <select id="eduType"><option value="">তথ্যের ধরন নির্বাচন করুন</option><option>স্কুল</option><option>কলেজ</option><option>মাদ্রাসা</option><option>বিশ্ববিদ্যালয়</option><option>কারিগরি ও প্রশিক্ষণ প্রতিষ্ঠান</option><option>কোচিং ও একাডেমি</option><option>ভর্তি বিজ্ঞপ্তি</option><option>পরীক্ষা ও রুটিন</option><option>পরীক্ষার ফলাফল</option><option>বৃত্তি ও উপবৃত্তি</option><option>শিক্ষা উপকরণ ও অনলাইন শিক্ষা</option><option>অন্যান্য শিক্ষা তথ্য</option></select>
+   <input id="eduTitle" maxlength="180" placeholder="শিরোনাম / প্রতিষ্ঠানের নাম">
+   <input id="eduLevel" maxlength="120" placeholder="শ্রেণি / শিক্ষার স্তর (যদি প্রযোজ্য হয়)">
+   <input id="eduUpazila" maxlength="100" placeholder="উপজেলা / শহর">
+   <input id="eduAddress" maxlength="250" placeholder="প্রতিষ্ঠানের ঠিকানা">
+   <input id="eduContact" maxlength="100" placeholder="যোগাযোগ নম্বর / ইমেইল">
+   <input id="eduWebsite" maxlength="300" type="url" placeholder="ওয়েবসাইট বা বিজ্ঞপ্তির লিংক (ঐচ্ছিক)">
+   <textarea id="eduDetails" maxlength="10000" placeholder="বিস্তারিত তথ্য, যোগ্যতা, সময়সীমা, ফি বা প্রয়োজনীয় নির্দেশনা লিখুন"></textarea>
+   <button id="saveEducationBtn" type="button">শিক্ষা তথ্য প্রকাশ করুন</button>
+   <button id="cancelEducationEditBtn" class="secondary hidden" type="button">সম্পাদনা বাতিল</button>
+  </div>
   <div id="postMessage" class="message" aria-live="polite"></div>
  </div>
 </section>
@@ -202,7 +218,7 @@ if (!window.supabase || !window.supabase.createClient) {
 const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}
 });
-let currentUser=null,isAdmin=false,selectedCategory="",authBusy=false;
+let currentUser=null,isAdmin=false,selectedCategory="",authBusy=false,editingEducationId=null;
 
 function safeText(value){
   return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
@@ -380,6 +396,10 @@ document.querySelectorAll(".category").forEach(item=>{
     document.getElementById("postMessage").textContent="";
     document.getElementById("postTitle").value="";
     document.getElementById("postContent").value="";
+    editingEducationId=null;
+    document.getElementById("generalPostForm").classList.toggle("hidden",selectedCategory==="শিক্ষা");
+    document.getElementById("educationForm").classList.toggle("hidden",selectedCategory!=="শিক্ষা");
+    document.getElementById("cancelEducationEditBtn").classList.add("hidden");
     showPage("categoryPage");
     await loadCategoryPosts();
   });
@@ -392,11 +412,44 @@ document.getElementById("districtSelect").addEventListener("change",async()=>{
 });
 
 // LOAD PUBLISHED POSTS
+function parseEducationPost(content){
+  try{
+    const value=JSON.parse(content);
+    if(value&&value.kind==="amar-rangpur-education")return value;
+  }catch(_error){}
+  return {kind:"legacy",details:content||""};
+}
+function renderEducationCard(post){
+  const item=parseEducationPost(post.content);
+  const card=document.createElement("article");card.className="post";
+  const heading=document.createElement("h3");heading.textContent=post.title;card.appendChild(heading);
+  if(item.kind==="amar-rangpur-education"){
+    const type=document.createElement("p");type.innerHTML="<strong>ধরন:</strong> "+safeText(item.type||"উল্লেখ নেই");card.appendChild(type);
+    if(item.level){const p=document.createElement("p");p.innerHTML="<strong>শ্রেণি/স্তর:</strong> "+safeText(item.level);card.appendChild(p);}
+    if(item.upazila){const p=document.createElement("p");p.innerHTML="<strong>উপজেলা/শহর:</strong> "+safeText(item.upazila);card.appendChild(p);}
+    if(item.address){const p=document.createElement("p");p.innerHTML="<strong>ঠিকানা:</strong> "+safeText(item.address);card.appendChild(p);}
+    if(item.contact){const p=document.createElement("p");p.innerHTML="<strong>যোগাযোগ:</strong> "+safeText(item.contact);card.appendChild(p);}
+    if(item.website){const p=document.createElement("p");const a=document.createElement("a");a.href=item.website;a.target="_blank";a.rel="noopener noreferrer";a.textContent="ওয়েবসাইট / বিজ্ঞপ্তি দেখুন";p.appendChild(a);card.appendChild(p);}
+    if(item.details){const p=document.createElement("p");p.textContent=item.details;card.appendChild(p);}
+  }else{
+    const p=document.createElement("p");p.textContent=item.details;card.appendChild(p);
+  }
+  const meta=document.createElement("p");meta.className="small";meta.textContent="জেলা: "+(post.district||"উল্লেখ নেই");card.appendChild(meta);
+  if(currentUser&&(post.user_id===currentUser.id||isAdmin)){
+    const actions=document.createElement("div");actions.className="education-actions";
+    if(post.user_id===currentUser.id){
+      const edit=document.createElement("button");edit.type="button";edit.textContent="✏️ সম্পাদনা";edit.addEventListener("click",()=>editEducationPost(post));actions.appendChild(edit);
+    }
+    const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="মুছে ফেলুন";del.addEventListener("click",()=>removeEducationPost(post.id));actions.appendChild(del);
+    card.appendChild(actions);
+  }
+  return card;
+}
 async function loadCategoryPosts(){
   const box=document.getElementById("categoryPosts");
   box.textContent="তথ্য লোড হচ্ছে...";
   try{
-    let query=supabaseClient.from("posts").select("id,title,content,district,created_at")
+    let query=supabaseClient.from("posts").select("id,user_id,title,content,district,created_at")
       .eq("category",selectedCategory).eq("status","published").order("created_at",{ascending:false});
     const district=document.getElementById("districtSelect").value;
     if(district)query=query.eq("district",district);
@@ -404,16 +457,67 @@ async function loadCategoryPosts(){
     if(error)throw error;
     box.innerHTML="";
     if(!data||data.length===0){box.textContent="এখনো কোনো প্রকাশিত তথ্য নেই।";return;}
-    data.forEach(post=>{
+    data.forEach(post=>box.appendChild(selectedCategory==="শিক্ষা"?renderEducationCard(post):(()=>{
       const div=document.createElement("div");div.className="post";
       div.innerHTML="<h3>"+safeText(post.title)+"</h3><p>"+safeText(post.content).replace(/\n/g,"<br>")+"</p><p class='small'>জেলা: "+safeText(post.district||"উল্লেখ নেই")+"</p>";
-      box.appendChild(div);
-    });
+      return div;
+    })()));
   }catch(error){
     console.error("Load posts error:",error);
     box.textContent="তথ্য লোড করা যায়নি। সংযোগ ও posts টেবিলের অনুমতি পরীক্ষা করুন।";
   }
 }
+function resetEducationForm(){
+  ["eduType","eduTitle","eduLevel","eduUpazila","eduAddress","eduContact","eduWebsite","eduDetails"].forEach(id=>document.getElementById(id).value="");
+  editingEducationId=null;
+  document.getElementById("saveEducationBtn").textContent="শিক্ষা তথ্য প্রকাশ করুন";
+  document.getElementById("cancelEducationEditBtn").classList.add("hidden");
+}
+function editEducationPost(post){
+  const item=parseEducationPost(post.content);
+  document.getElementById("eduType").value=item.type||"অন্যান্য শিক্ষা তথ্য";
+  document.getElementById("eduTitle").value=post.title||"";
+  document.getElementById("eduLevel").value=item.level||"";
+  document.getElementById("eduUpazila").value=item.upazila||"";
+  document.getElementById("eduAddress").value=item.address||"";
+  document.getElementById("eduContact").value=item.contact||"";
+  document.getElementById("eduWebsite").value=item.website||"";
+  document.getElementById("eduDetails").value=item.details||item.details=== ""?item.details:"";
+  editingEducationId=post.id;
+  document.getElementById("saveEducationBtn").textContent="আপডেট সংরক্ষণ করুন";
+  document.getElementById("cancelEducationEditBtn").classList.remove("hidden");
+  document.getElementById("educationForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function removeEducationPost(id){
+  if(!currentUser||!confirm("এই শিক্ষা তথ্যটি স্থায়ীভাবে মুছে ফেলতে চান?"))return;
+  try{
+    const {error}=await supabaseClient.from("posts").delete().eq("id",id);
+    if(error)throw error;
+    showMessage("postMessage","শিক্ষা তথ্য মুছে ফেলা হয়েছে।");
+    await loadCategoryPosts();
+  }catch(error){console.error(error);showMessage("postMessage","মুছে ফেলা যায়নি: "+(error.message||"ডেটাবেজ অনুমতি পরীক্ষা করুন।"));}
+}
+document.getElementById("cancelEducationEditBtn").addEventListener("click",resetEducationForm);
+document.getElementById("saveEducationBtn").addEventListener("click",async()=>{
+  if(!currentUser){alert("শিক্ষা তথ্য যোগ বা আপডেট করতে আগে লগইন করুন।");return;}
+  const type=document.getElementById("eduType").value;
+  const title=document.getElementById("eduTitle").value.trim();
+  const district=document.getElementById("districtSelect").value;
+  const item={kind:"amar-rangpur-education",type,level:document.getElementById("eduLevel").value.trim(),upazila:document.getElementById("eduUpazila").value.trim(),address:document.getElementById("eduAddress").value.trim(),contact:document.getElementById("eduContact").value.trim(),website:document.getElementById("eduWebsite").value.trim(),details:document.getElementById("eduDetails").value.trim()};
+  if(!type||!title||!district||!item.details){alert("তথ্যের ধরন, শিরোনাম, জেলা ও বিস্তারিত তথ্য পূরণ করুন।");return;}
+  if(item.website&&!/^https:\/\//i.test(item.website)){alert("ওয়েবসাইটের লিংক https:// দিয়ে শুরু করুন।");return;}
+  const button=document.getElementById("saveEducationBtn");button.disabled=true;
+  try{
+    const payload={title,content:JSON.stringify(item),district,category:"শিক্ষা"};
+    let result;
+    if(editingEducationId){result=await supabaseClient.from("posts").update(payload).eq("id",editingEducationId).eq("user_id",currentUser.id);}
+    else{result=await supabaseClient.from("posts").insert({...payload,user_id:currentUser.id,status:"published"});}
+    if(result.error)throw result.error;
+    showMessage("postMessage",editingEducationId?"শিক্ষা তথ্য আপডেট হয়েছে।":"শিক্ষা তথ্য সফলভাবে প্রকাশিত হয়েছে।");
+    resetEducationForm();await loadCategoryPosts();
+  }catch(error){console.error("Education save error:",error);showMessage("postMessage","সংরক্ষণ হয়নি: "+(error.message||"ডেটাবেজের অনুমতি পরীক্ষা করুন।"));}
+  finally{button.disabled=false;}
+});
 
 // SUBMIT POST
 document.getElementById("submitPostBtn").addEventListener("click",async()=>{
