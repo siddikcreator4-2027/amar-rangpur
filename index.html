@@ -757,5 +757,179 @@ supabaseClient.auth.onAuthStateChange((event,session)=>{
   }
 })();
 </script>
+ <!-- ইউনিয়ন পরিষদ ও পৌরসভা বিভাগ -->
+<section id="localGovernmentSection" style="
+  margin:20px 12px;
+  padding:18px;
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 2px 10px #0001;
+">
+  <h2 style="color:#075b46;text-align:center;">
+    🏛️ ইউনিয়ন পরিষদ ও পৌরসভা
+  </h2>
+
+  <p style="text-align:center;color:#666;">
+    রংপুর বিভাগের স্থানীয় সরকার প্রতিষ্ঠানের তথ্য
+  </p>
+
+  <label>জেলা নির্বাচন করুন</label>
+  <select id="lgDistrict" style="width:100%;padding:12px;margin:8px 0;">
+    <option value="">জেলা নির্বাচন করুন</option>
+    <option>রংপুর</option>
+    <option>দিনাজপুর</option>
+    <option>কুড়িগ্রাম</option>
+    <option>গাইবান্ধা</option>
+    <option>লালমনিরহাট</option>
+    <option>নীলফামারী</option>
+    <option>পঞ্চগড়</option>
+    <option>ঠাকুরগাঁও</option>
+  </select>
+
+  <label>উপজেলা নির্বাচন করুন</label>
+  <select id="lgUpazila" style="width:100%;padding:12px;margin:8px 0;">
+    <option value="">প্রথমে জেলা নির্বাচন করুন</option>
+  </select>
+
+  <label>প্রতিষ্ঠানের ধরন</label>
+  <select id="lgType" style="width:100%;padding:12px;margin:8px 0;">
+    <option value="">সব ধরনের প্রতিষ্ঠান</option>
+    <option value="ইউনিয়ন পরিষদ">ইউনিয়ন পরিষদ</option>
+    <option value="পৌরসভা">পৌরসভা</option>
+  </select>
+
+  <div id="lgResults" style="margin-top:15px;">
+    জেলা নির্বাচন করে তথ্য দেখুন।
+  </div>
+</section>
+
+<script>
+(function () {
+  const client = supabaseClient;
+
+  const district = document.getElementById("lgDistrict");
+  const upazila = document.getElementById("lgUpazila");
+  const type = document.getElementById("lgType");
+  const results = document.getElementById("lgResults");
+
+  if (!client) {
+    results.textContent = "Supabase সংযোগ পাওয়া যায়নি।";
+    return;
+  }
+
+  let units = [];
+
+  async function loadUnits() {
+    results.textContent = "তথ্য লোড হচ্ছে...";
+
+    const { data, error } = await client
+      .from("local_government_units")
+      .select("district,upazila,unit_name,unit_type,address,phone,website")
+      .eq("is_published", true)
+      .order("unit_name");
+
+    if (error) {
+      results.textContent = "তথ্য লোড করা যায়নি।";
+      console.error(error);
+      return;
+    }
+
+    units = data || [];
+    results.textContent = "জেলা নির্বাচন করে তথ্য দেখুন।";
+  }
+
+  function updateUpazilas() {
+    const selectedDistrict = district.value;
+    const names = [...new Set(
+      units
+        .filter(x => x.district === selectedDistrict && x.upazila)
+        .map(x => x.upazila)
+    )].sort();
+
+    upazila.innerHTML =
+      '<option value="">সব উপজেলা</option>';
+
+    names.forEach(name => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      upazila.appendChild(option);
+    });
+
+    showResults();
+  }
+
+  function showResults() {
+    const d = district.value;
+    const u = upazila.value;
+    const t = type.value;
+
+    if (!d) {
+      results.textContent = "প্রথমে জেলা নির্বাচন করুন।";
+      return;
+    }
+
+    const filtered = units.filter(x =>
+      x.district === d &&
+      (!u || x.upazila === u) &&
+      (!t || x.unit_type === t)
+    );
+
+    if (!filtered.length) {
+      results.textContent =
+        "এই নির্বাচনে বর্তমানে কোনো প্রকাশিত তথ্য পাওয়া যায়নি।";
+      return;
+    }
+
+    results.innerHTML = "";
+
+    filtered.forEach(item => {
+      const card = document.createElement("div");
+      card.style.cssText =
+        "padding:13px;margin:10px 0;border:1px solid #ddd;border-radius:9px;";
+
+      const heading = document.createElement("h3");
+      heading.style.color = "#075b46";
+      heading.textContent = item.unit_name || "নাম পাওয়া যায়নি";
+
+      const details = document.createElement("p");
+      details.textContent =
+        item.unit_type + " | " + (item.upazila || "");
+
+      card.appendChild(heading);
+      card.appendChild(details);
+
+      if (item.address) {
+        const address = document.createElement("p");
+        address.textContent = "ঠিকানা: " + item.address;
+        card.appendChild(address);
+      }
+
+      if (item.phone) {
+        const phone = document.createElement("p");
+        phone.textContent = "ফোন: " + item.phone;
+        card.appendChild(phone);
+      }
+
+      if (item.website) {
+        const website = document.createElement("a");
+        website.href = item.website;
+        website.target = "_blank";
+        website.rel = "noopener";
+        website.textContent = "ওয়েবসাইট দেখুন";
+        card.appendChild(website);
+      }
+
+      results.appendChild(card);
+    });
+  }
+
+  district.addEventListener("change", updateUpazilas);
+  upazila.addEventListener("change", showResults);
+  type.addEventListener("change", showResults);
+
+  loadUnits();
+})();
+</script>
 </body>
 </html>
